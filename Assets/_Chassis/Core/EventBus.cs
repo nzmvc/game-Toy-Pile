@@ -48,4 +48,23 @@ namespace Chassis.Core
             _listeners?.Invoke(ev);
         }
     }
+
+    /// <summary>
+    /// Request to start/bootstrap the game.
+    /// </summary>
+    public struct RequestStartGameEvent {}
+
+    /// <summary>
+    /// Request to shuffle the physical tile pile.
+    /// </summary>
+    public struct RequestShuffleEvent {}
+
+    /// <summary>
+    /// Request to expand the active collection slots.
+    /// </summary>
+    public struct RequestExpandSlotsEvent
+    {
+        public int newSlotCount;
+    }
 }
+

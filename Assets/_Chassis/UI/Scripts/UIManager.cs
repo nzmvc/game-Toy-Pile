@@ -205,17 +205,11 @@ namespace Chassis.UI
 
         public void OnPlayClicked()
         {
-            var bootstrap = FindFirstObjectByType<TileMatchTestBootstrap>();
-            if (bootstrap != null)
+            EventBus.Publish(new RequestStartGameEvent());
+            
+            if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.LevelEnd)
             {
-                bootstrap.StartGameplay();
-            }
-            else
-            {
-                if (GameManager.Instance != null)
-                {
-                    GameManager.Instance.GoToNextLevel();
-                }
+                GameManager.Instance.GoToNextLevel();
             }
         }
 
@@ -227,11 +221,7 @@ namespace Chassis.UI
                 {
                     if (success)
                     {
-                        var mechanic = FindFirstObjectByType<TileMatchMechanic>();
-                        if (mechanic != null)
-                        {
-                            mechanic.ShufflePile();
-                        }
+                        EventBus.Publish(new RequestShuffleEvent());
                     }
                 });
             }
@@ -245,11 +235,7 @@ namespace Chassis.UI
                 {
                     if (success)
                     {
-                        var tileBar = FindFirstObjectByType<TileBar>();
-                        if (tileBar != null)
-                        {
-                            tileBar.ExpandMaxSlots(8);
-                        }
+                        EventBus.Publish(new RequestExpandSlotsEvent { newSlotCount = 8 });
                         if (addSlotButton != null) addSlotButton.interactable = false;
                     }
                 });
@@ -279,11 +265,7 @@ namespace Chassis.UI
                 {
                     if (success)
                     {
-                        var tileBar = FindFirstObjectByType<TileBar>();
-                        if (tileBar != null)
-                        {
-                            tileBar.ExpandMaxSlots(8);
-                        }
+                        EventBus.Publish(new RequestExpandSlotsEvent { newSlotCount = 8 });
                         
                         if (GameManager.Instance != null)
                         {

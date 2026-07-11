@@ -16,8 +16,23 @@ namespace Game.TileMatch
         {
             if (mechanic == null)
             {
-                mechanic = FindFirstObjectByType<TileMatchMechanic>();
+                mechanic = FindAnyObjectByType<TileMatchMechanic>();
             }
+        }
+
+        private void OnEnable()
+        {
+            EventBus.Register<RequestStartGameEvent>(OnRequestStartGame);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unregister<RequestStartGameEvent>(OnRequestStartGame);
+        }
+
+        private void OnRequestStartGame(RequestStartGameEvent ev)
+        {
+            StartGameplay();
         }
 
         /// <summary>

@@ -34,7 +34,7 @@ namespace Game.TileMatch
 
             if (tileBar == null)
             {
-                tileBar = FindFirstObjectByType<TileBar>();
+                tileBar = FindAnyObjectByType<TileBar>();
             }
 
             var gameConfig = ServiceLocator.Get<GameConfig>();
@@ -57,6 +57,34 @@ namespace Game.TileMatch
             SpawnLevelObjects(config);
 
             Debug.Log($"[TileMatchMechanic] Initialized mechanic for level: {_levelData.levelId} (Difficulty: {_levelData.difficulty})");
+        }
+
+        private void OnEnable()
+        {
+            EventBus.Register<RequestShuffleEvent>(OnRequestShuffle);
+            EventBus.Register<RequestExpandSlotsEvent>(OnRequestExpandSlots);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unregister<RequestShuffleEvent>(OnRequestShuffle);
+            EventBus.Unregister<RequestExpandSlotsEvent>(OnRequestExpandSlots);
+        }
+
+        private void OnRequestShuffle(RequestShuffleEvent ev)
+        {
+            if (_isPlaying)
+            {
+                ShufflePile();
+            }
+        }
+
+        private void OnRequestExpandSlots(RequestExpandSlotsEvent ev)
+        {
+            if (tileBar != null)
+            {
+                tileBar.ExpandMaxSlots(ev.newSlotCount);
+            }
         }
 
         public void StartLevel()
@@ -414,7 +442,7 @@ namespace Game.TileMatch
                 if (rb != null)
                 {
                     rb.isKinematic = false;
-                    rb.velocity = Vector3.zero;
+                    rb.linearVelocity = Vector3.zero;
                     rb.angularVelocity = Vector3.zero;
                     // Apply a tiny random dispersion force
                     rb.AddForce(Random.insideUnitSphere * 2.0f, ForceMode.Impulse);
