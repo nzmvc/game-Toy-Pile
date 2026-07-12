@@ -8,8 +8,6 @@ namespace Game.TileMatch
     /// Component attached to each matching item in the physics pile.
     /// Manages physical state, visual property initialization, and flying/tweening animations.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody))]
-    [RequireComponent(typeof(Collider))]
     public class TileObject : MonoBehaviour
     {
         public int TypeId { get; private set; }

@@ -2,7 +2,7 @@ namespace Chassis.Core
 {
     /// <summary>
     /// Type-safe constants for all analytics events and parameter keys.
-    /// This prevents typos and enforces the snake_case rules defined in docs/EventSchema.md.
+    /// This prevents typos and enforces the snake_case rules defined in docs/02-EVENT_SCHEMA.md.
     /// </summary>
     public static class AnalyticsEvents
     {

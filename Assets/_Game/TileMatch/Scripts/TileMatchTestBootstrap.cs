@@ -175,6 +175,20 @@ namespace Game.TileMatch
 
         private void OnGUI()
         {
+            // Seviye ve Skor Gösterimi (Oynarken)
+            if (_gameStarted && GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Playing && mechanic != null)
+            {
+                GUIStyle scoreStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 24,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.UpperLeft,
+                    normal = { textColor = Color.white }
+                };
+                string txt = $"SEVİYE {GameManager.Instance.CurrentLevelId}  |  SKOR: {mechanic.Score}";
+                GUI.Label(new Rect(20, 20, 500, 40), txt, scoreStyle);
+            }
+
             // Play butonu (sadece MainMenu'deyken göster)
             if (!_gameStarted &&
                 GameManager.Instance != null &&

@@ -21,6 +21,41 @@ namespace Game.TileMatch
 
         public int ActiveCount => _activeTiles.Count;
 
+        private void Start()
+        {
+            CreateVisualSlots();
+        }
+
+        private void CreateVisualSlots()
+        {
+            foreach (var slot in slots)
+            {
+                if (slot == null) continue;
+                
+                // Create a dynamic flat visual tray for each slot so players can see them
+                GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                visual.name = $"Visual_{slot.name}";
+                
+                // Destroy the BoxCollider on the visual indicator so it doesn't block raycasts or physics
+                Destroy(visual.GetComponent<Collider>());
+                
+                visual.transform.SetParent(slot, false);
+                visual.transform.localPosition = Vector3.zero;
+                visual.transform.localRotation = Quaternion.identity;
+                // Super thin and slightly wider for a cleaner layout
+                visual.transform.localScale = new Vector3(0.85f, 0.005f, 0.85f);
+
+                // Apply a subtle, light semi-transparent white/gray plate material (like modern glassmorphic frames)
+                Renderer rend = visual.GetComponent<Renderer>();
+                if (rend != null)
+                {
+                    Material mat = new Material(Shader.Find("Sprites/Default"));
+                    mat.color = new Color(1f, 1f, 1f, 0.15f); // 15% opacity white
+                    rend.material = mat;
+                }
+            }
+        }
+
         public void Initialize(int maxSlots)
         {
             _maxSlots = maxSlots;

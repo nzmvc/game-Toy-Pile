@@ -18,6 +18,7 @@ namespace Chassis.Juice
         [SerializeField] private JuicePreset matchPreset;
         [SerializeField] private JuicePreset nearMissPreset;
         [SerializeField] private JuicePreset winPreset;
+        [SerializeField] private JuicePreset failPreset;
 
         [Header("Audio Pool Settings")]
         [SerializeField] private int audioPoolSize = 12;
@@ -76,6 +77,14 @@ namespace Chassis.Juice
             {
                 PlayPreset(winPreset, position, false);
                 _comboCount = 0; // reset combo on win
+            }
+        }
+
+        public void PlayFail(Vector3 position)
+        {
+            if (failPreset != null)
+            {
+                PlayPreset(failPreset, position, false);
             }
         }
 

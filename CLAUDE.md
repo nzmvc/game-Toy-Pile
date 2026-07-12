@@ -17,7 +17,7 @@ IAP, kayıt, UI, juice) barındırır.
   (IAdsProvider, IAnalyticsProvider) — SDK değişimi tek dosya işi olmalı.
 - Tüm dengeleme değerleri (interstitial sıklığı, zorluk eğrisi katsayıları)
   RemoteConfig'ten okunur, koda gömülmez.
-- Analytics event isimleri snake_case ve EventSchema.md'de kayıtlı olmayan
+- Analytics event isimleri snake_case ve 02-EVENT_SCHEMA.md'de kayıtlı olmayan
   event gönderilemez.
 
 ## Tanımlar
@@ -31,11 +31,20 @@ IAP, kayıt, UI, juice) barındırır.
 - Banner reklam varsayılan kapalı.
 - Editor dışında çalışmayan kod bırakma; her adım cihaz build'iyle uyumlu olmalı.
 
-## AOS Orkestrasyon & Görev Takibi
-Tüm Geliştirme ve planlama adımları `docs/BACKLOG.md` ve `aos.py` üzerinden takip edilmelidir:
-1. **İşe Başlarken:** Her sohbette veya büyük görevde ilk iş `python3 aos.py status` komutuyla aktif görevi teyit et.
-2. **Görev Durumu Güncelleme:**
-   - Bir göreve başlandığında: `python3 aos.py start <TASK_ID>` çalıştır.
-   - Bir görev bittiğinde: `python3 aos.py complete <TASK_ID>` çalıştır.
-3. **Kod Doğrulama:** Kod yazımı bittiğinde `python3 aos.py verify` ile geçici TODO/FIXME ifadelerini tarat ve çöz.
-4. **Çıktı Paneli:** Her yanıtın en altında projenin aktif görev durumunu belirten orkestrasyon panelini (ID, Aşama, Sonraki Adım) göster.
+## Yerel Görev Takibi (aos.py)
+`aos.py`, bu reponun **yerel** backlog CLI'ıdır — GameFactory'nin Faz 3'e kilitli
+A0 Orchestrator'ı ile karıştırılmaz (bkz. Fabrika Bağlantısı). Görev durumu
+`docs/14-BACKLOG.md`'de yaşar; `aos.py` onu okur/günceller.
+
+1. **İşe başlarken:** `python3 aos.py status` ile aktif görevi teyit et.
+2. **Görev durumu:** başlarken `python3 aos.py start <TASK_ID>`, bitince
+   `python3 aos.py complete <TASK_ID>`.
+3. **Kod doğrulama:** `python3 aos.py verify` ile geçici TODO/FIXME'leri tarat.
+4. **Çıktı paneli:** yanıtın sonunda aktif görev durumunu (ID, Aşama, Sonraki Adım) göster.
+
+## Fabrika Bağlantısı
+Süreç, eşik, karar ve ajan mimarisi soruları bu repoda çözülmez → `GameFactory` reposu:
+- Anlık durum / sıradaki insan kapısı: `GameFactory/CONTEXT.md`
+- Eylem kuyruğu (fabrika seviyesi): `GameFactory/ACTIONS.md`
+- Eşikler (CPI/CTR/retention, tartışılmaz): `GameFactory/ops/esikler.md`
+- Bu oyunun fabrika kaydı: `GameFactory/games/toy-pile/README.md`

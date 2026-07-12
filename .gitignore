@@ -43,3 +43,13 @@ crashlytics-build.properties
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Build çıktıları (üretilen APK/AAB repoya girmez)
+*.apk
+*.aab
+
+# Unity IL2CPP/Burst debug çıktıları
+*_BurstDebugInformation_DoNotShip/
+
+# Geçici çalışma klasörü
+.utmp/

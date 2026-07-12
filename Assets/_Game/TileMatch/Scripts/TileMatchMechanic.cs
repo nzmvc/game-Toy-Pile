@@ -16,6 +16,9 @@ namespace Game.TileMatch
         [Tooltip("The collection bar component handling slot placements and matches.")]
         [SerializeField] private TileBar tileBar;
 
+        [Tooltip("Custom 3D prefabs to spawn for each typeId (index matches typeId - 1).")]
+        [SerializeField] private List<GameObject> tilePrefabs = new List<GameObject>();
+
         // Dummy static fields to prevent IL2CPP linker from stripping these collider components on mobile builds
         private static BoxCollider _strippingPreventerBox;
         private static SphereCollider _strippingPreventerSphere;
@@ -27,6 +30,8 @@ namespace Game.TileMatch
         private int _score;
         private float _timeStarted;
         private int _totalSpawnedCount;
+
+        public int Score => _score;
 
         private readonly List<TileObject> _spawnedObjects = new List<TileObject>();
 
@@ -101,13 +106,17 @@ namespace Game.TileMatch
 
         public void Tick(float dt)
         {
-            if (!_isPlaying) return;
-
             // Handle player input (clicks / taps)
             if (Input.GetMouseButtonDown(0))
             {
-                HandleInput();
+                Debug.Log($"[TileMatchMechanic] Mouse Click detected! IsPlaying: {_isPlaying}");
+                if (_isPlaying)
+                {
+                    HandleInput();
+                }
             }
+
+            if (!_isPlaying) return;
 
             // Editor simulation hooks to facilitate testing and validation
 #if UNITY_EDITOR
@@ -131,16 +140,26 @@ namespace Game.TileMatch
 
         private void HandleInput()
         {
-            if (Camera.main == null) return;
+            if (Camera.main == null)
+            {
+                Debug.LogWarning("[TileMatchMechanic] Camera.main is null! Cannot cast raycast.");
+                return;
+            }
 
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+            Debug.Log($"[TileMatchMechanic] Casting Ray from screen point: {Input.mousePosition}");
             if (Physics.Raycast(ray, out RaycastHit hit))
             {
-                TileObject tile = hit.collider.GetComponent<TileObject>();
-                if (tile != null && !tile.IsCollected)
+                Debug.Log($"[TileMatchMechanic] Raycast HIT: <b>{hit.collider.gameObject.name}</b> at position {hit.point}");
+                TileObject tile = hit.collider.GetComponentInParent<TileObject>();
+                if (tile != null)
                 {
-                    var gameConfig = ServiceLocator.Get<GameConfig>();
-                    float flyDuration = gameConfig != null ? gameConfig.tileFlyDuration : 0.35f;
+                    Debug.Log($"[TileMatchMechanic] Hit object contains TileObject. TypeId: {tile.TypeId}, IsCollected: {tile.IsCollected}");
+                    if (!tile.IsCollected)
+                    {
+                        Debug.Log($"[TileMatchMechanic] Collecting valid Tile: <b>{tile.gameObject.name}</b>");
+                        var gameConfig = ServiceLocator.Get<GameConfig>();
+                        float flyDuration = gameConfig != null ? gameConfig.tileFlyDuration : 0.35f;
 
                     if (tileBar != null)
                     {
@@ -170,6 +189,7 @@ namespace Game.TileMatch
                 }
             }
         }
+    }
 
         private void OnMatchPopped(TileObject t1, TileObject t2, TileObject t3)
         {
@@ -241,6 +261,11 @@ namespace Game.TileMatch
             };
 
             Debug.Log("[TileMatchMechanic] Level failed: board full.");
+            
+            // Trigger fail juice preset
+            Vector3 camCenter = Camera.main != null ? Camera.main.transform.position + Camera.main.transform.forward * 5f : Vector3.zero;
+            JuicePlayer.Instance.PlayFail(camCenter);
+
             EventBus.Publish(new LevelFailedEvent { result = result });
         }
 
@@ -344,16 +369,28 @@ namespace Game.TileMatch
             {
                 for (int i = 0; i < itemConfig.count; i++)
                 {
-                    PrimitiveType primitive = PrimitiveType.Cube;
-                    switch (itemConfig.typeId % 4)
+                    GameObject go = null;
+                    int index = itemConfig.typeId - 1;
+
+                    // If custom prefabs are pre-assigned in inspector, instantiate them
+                    if (tilePrefabs != null && index >= 0 && index < tilePrefabs.Count && tilePrefabs[index] != null)
                     {
-                        case 0: primitive = PrimitiveType.Cube; break;
-                        case 1: primitive = PrimitiveType.Sphere; break;
-                        case 2: primitive = PrimitiveType.Capsule; break;
-                        case 3: primitive = PrimitiveType.Cylinder; break;
+                        go = Instantiate(tilePrefabs[index]);
+                    }
+                    else
+                    {
+                        // Fallback primitive logic
+                        PrimitiveType primitive = PrimitiveType.Cube;
+                        switch (itemConfig.typeId % 4)
+                        {
+                            case 0: primitive = PrimitiveType.Cube; break;
+                            case 1: primitive = PrimitiveType.Sphere; break;
+                            case 2: primitive = PrimitiveType.Capsule; break;
+                            case 3: primitive = PrimitiveType.Cylinder; break;
+                        }
+                        go = GameObject.CreatePrimitive(primitive);
                     }
 
-                    GameObject go = GameObject.CreatePrimitive(primitive);
                     go.name = $"Tile_{itemConfig.typeId}_{i}";
 
                     float px = Random.Range(rx.x, rx.y);
@@ -361,7 +398,16 @@ namespace Game.TileMatch
                     float pz = Random.Range(rz.x, rz.y);
                     go.transform.position = new Vector3(px, py, pz);
                     go.transform.rotation = Random.rotation;
-                    go.transform.localScale = Vector3.one * 0.75f;
+                    
+                    // Respect prefab scale if custom model is assigned, otherwise fallback to 0.75f for primitives
+                    if (tilePrefabs != null && index >= 0 && index < tilePrefabs.Count && tilePrefabs[index] != null)
+                    {
+                        go.transform.localScale = tilePrefabs[index].transform.localScale;
+                    }
+                    else
+                    {
+                        go.transform.localScale = Vector3.one * 0.75f;
+                    }
 
                     Rigidbody rb = go.GetComponent<Rigidbody>();
                     if (rb == null)
@@ -371,9 +417,34 @@ namespace Game.TileMatch
                     rb.mass = 1.0f;
                     rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
-                    TileObject tile = go.AddComponent<TileObject>();
-                    Color color = GetColorForType(itemConfig.typeId);
-                    tile.Setup(itemConfig.typeId, color);
+                    // If custom prefab doesn't have a collider (also check children), dynamic fallback
+                    Collider col = go.GetComponentInChildren<Collider>();
+                    if (col == null)
+                    {
+                        col = go.AddComponent<BoxCollider>();
+                    }
+
+                    TileObject tile = go.GetComponent<TileObject>();
+                    if (tile == null)
+                    {
+                        tile = go.AddComponent<TileObject>();
+                    }
+
+                    if (tile == null)
+                    {
+                        Debug.LogError($"[TileMatchMechanic] Failed to add TileObject component to '{go.name}'. Attempting GetComponentInChildren...");
+                        tile = go.GetComponentInChildren<TileObject>();
+                    }
+
+                    if (tile != null)
+                    {
+                        Color color = GetColorForType(itemConfig.typeId);
+                        tile.Setup(itemConfig.typeId, color);
+                    }
+                    else
+                    {
+                        Debug.LogError($"[TileMatchMechanic] CRITICAL: TileObject component could not be resolved or added to GameObject '{go.name}'!");
+                    }
 
                     _spawnedObjects.Add(tile);
                     _totalSpawnedCount++;

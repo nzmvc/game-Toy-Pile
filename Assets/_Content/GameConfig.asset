@@ -19,6 +19,6 @@ MonoBehaviour:
   shockwaveForce: 15
   shockwaveRadius: 5
   shockwaveUpwardsModifier: 0.5
-  spawnRangeX: {x: -2, y: 2}
-  spawnRangeY: {x: 4, y: 8}
-  spawnRangeZ: {x: -2, y: 2}
+  spawnRangeX: {x: -1.5, y: 1.5}
+  spawnRangeY: {x: 2, y: 4.5}
+  spawnRangeZ: {x: -1.5, y: 1.5}

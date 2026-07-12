@@ -14,7 +14,7 @@ fizik yığını, şok dalgası twist'i). Unity LTS, URP, yalnızca portre, tek 
 - IGameMechanic sözleşmesi: Initialize(LevelData), StartLevel(), Tick(float dt),
   EndLevel(LevelResult).
 - Tüm dengeleme değerleri GameConfig ScriptableObject'te; koda sabit gömme.
-- Analytics event isimleri snake_case; docs/EventSchema.md'de olmayan event gönderilemez.
+- Analytics event isimleri snake_case; docs/02-EVENT_SCHEMA.md'de olmayan event gönderilemez.
 
 ## Çalışma Şekli
 - Her prompt öncesi kısa plan sun, onayımı bekle. Onaysız geniş refactor yok.
@@ -25,3 +25,8 @@ fizik yığını, şok dalgası twist'i). Unity LTS, URP, yalnızca portre, tek 
 ## Yasaklar
 - Multiplayer, meta katman, gerçek reklam/IAP SDK'sı, sunucu (v2).
 - Editor dışında çalışmayan kod bırakma; her adım Android build'iyle uyumlu.
+
+## Fabrika Bağlantısı
+Süreç, eşik, karar ve ajan mimarisi soruları bu repoda çözülmez → `GameFactory` reposu
+(`CONTEXT.md`, `ops/esikler.md`, `GAME_FACTORY.md`). Yerel görev takibi: `docs/14-BACKLOG.md`
++ `aos.py` CLI (detay: CLAUDE.md) — bu, GameFactory'nin Faz 3 A0 Orchestrator'ı değildir.

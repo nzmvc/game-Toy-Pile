@@ -9,7 +9,7 @@ import sys
 import os
 import re
 
-BACKLOG_PATH = "docs/BACKLOG.md"
+BACKLOG_PATH = "docs/14-BACKLOG.md"
 
 def read_backlog():
     if not os.path.exists(BACKLOG_PATH):
