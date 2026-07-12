@@ -371,9 +371,10 @@ namespace Game.TileMatch
                 {
                     GameObject go = null;
                     int index = itemConfig.typeId - 1;
+                    bool isCustomPrefab = tilePrefabs != null && index >= 0 && index < tilePrefabs.Count && tilePrefabs[index] != null;
 
                     // If custom prefabs are pre-assigned in inspector, instantiate them
-                    if (tilePrefabs != null && index >= 0 && index < tilePrefabs.Count && tilePrefabs[index] != null)
+                    if (isCustomPrefab)
                     {
                         go = Instantiate(tilePrefabs[index]);
                     }
@@ -400,7 +401,7 @@ namespace Game.TileMatch
                     go.transform.rotation = Random.rotation;
                     
                     // Respect prefab scale if custom model is assigned, otherwise fallback to 0.75f for primitives
-                    if (tilePrefabs != null && index >= 0 && index < tilePrefabs.Count && tilePrefabs[index] != null)
+                    if (isCustomPrefab)
                     {
                         go.transform.localScale = tilePrefabs[index].transform.localScale;
                     }
@@ -449,7 +450,9 @@ namespace Game.TileMatch
                     if (tile != null)
                     {
                         Color color = GetColorForType(itemConfig.typeId);
-                        tile.Setup(itemConfig.typeId, color);
+                        // Custom 3D toy prefabs keep their own material (a flat tint makes
+                        // textured models look plasticky); only fallback primitives are tinted.
+                        tile.Setup(itemConfig.typeId, color, useNaturalMaterial: isCustomPrefab);
                     }
                     else
                     {

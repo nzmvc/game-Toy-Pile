@@ -33,7 +33,7 @@ namespace Game.TileMatch
                 {
                     levelId = levelId,
                     totalObjects = 18,
-                    typeCount = 3,
+                    typeCount = 4,
                     stackDensity = 1.0f
                 };
             }
@@ -57,10 +57,14 @@ namespace Game.TileMatch
             // 1. Total objects must be a multiple of 3
             totalObjects = Mathf.Max(6, (totalObjects / 3) * 3);
 
-            // 2. Type count must be at least 2, and not exceed (totalObjects / 3)
+            // 2. Type count must be at least 4, and not exceed (totalObjects / 3)
             // (We need at least 3 tiles of each type)
+            // Floor of 4 (not 2) is intentional: with maxBarSlots=7, at most 2 tiles of each
+            // type can sit in the bar before a match auto-pops (adjacent-sort insertion), so a
+            // fail/near-miss is only mathematically possible once 2*typeCount >= 7 (typeCount >= 4).
+            // Below that floor, early levels were unloseable and near-miss tension was dishonest.
             int maxPossibleTypes = totalObjects / 3;
-            typeCount = Mathf.Clamp(typeCount, 2, Mathf.Min(12, maxPossibleTypes));
+            typeCount = Mathf.Clamp(typeCount, 4, Mathf.Min(12, maxPossibleTypes));
 
             // Stack density scales Y bounds and box size slightly based on object counts.
             // More objects -> slightly higher Y spawn range to let them stack nicely.

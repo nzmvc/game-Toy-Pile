@@ -18,6 +18,7 @@ namespace Game.TileMatch
         private Collider _collider;
         private Renderer _renderer;
         private Coroutine _flyCoroutine;
+        private Color _typeColor = Color.white;
 
         private void Awake()
         {
@@ -29,10 +30,17 @@ namespace Game.TileMatch
         /// <summary>
         /// Initializes the tile's data, sets physics active, and applies custom color.
         /// </summary>
-        public void Setup(int typeId, Color color)
+        /// <param name="useNaturalMaterial">
+        /// True for custom 3D toy prefabs: their own material/texture is kept untouched
+        /// (a flat tint on a textured model looks plasticky). False for fallback primitives
+        /// (Cube/Sphere/Capsule/Cylinder), which have no texture of their own and rely
+        /// entirely on this color for type differentiation.
+        /// </param>
+        public void Setup(int typeId, Color typeColor, bool useNaturalMaterial = false)
         {
             TypeId = typeId;
             IsCollected = false;
+            _typeColor = typeColor;
 
             if (_rigidbody != null)
             {
@@ -40,7 +48,7 @@ namespace Game.TileMatch
                 _rigidbody.linearVelocity = Vector3.zero;
                 _rigidbody.angularVelocity = Vector3.zero;
             }
-            
+
             if (_collider != null)
             {
                 _collider.enabled = true;
@@ -49,7 +57,7 @@ namespace Game.TileMatch
             if (_renderer != null)
             {
                 var block = new MaterialPropertyBlock();
-                block.SetColor("_Color", color);
+                block.SetColor("_Color", useNaturalMaterial ? Color.white : typeColor);
                 _renderer.SetPropertyBlock(block);
             }
         }
@@ -105,16 +113,10 @@ namespace Game.TileMatch
                 trail.material = new Material(shader);
             }
 
-            Color color = Color.white;
-            if (_renderer != null)
-            {
-                var block = new MaterialPropertyBlock();
-                _renderer.GetPropertyBlock(block);
-                color = block.GetColor("_Color");
-            }
-
-            trail.startColor = color;
-            trail.endColor = new Color(color.r, color.g, color.b, 0f);
+            // Use the type's color for the trail regardless of whether the material itself
+            // was tinted (custom 3D prefabs keep their natural material — see Setup()).
+            trail.startColor = _typeColor;
+            trail.endColor = new Color(_typeColor.r, _typeColor.g, _typeColor.b, 0f);
             trail.enabled = true;
         }
 
