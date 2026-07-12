@@ -16,9 +16,20 @@ MonoBehaviour:
   maxBarSlots: 7
   nearMissThreshold: 6
   matchScore: 100
-  shockwaveForce: 15
+  shockwaveForce: 20
   shockwaveRadius: 5
   shockwaveUpwardsModifier: 0.5
   spawnRangeX: {x: -1.5, y: 1.5}
   spawnRangeY: {x: 2, y: 4.5}
   spawnRangeZ: {x: -1.5, y: 1.5}
+  comboWindow: 3
+  comboPitchStep: 0.1
+  comboMaxPitch: 1.6
+  shockwaveCameraShakeStrength: 0.22
+  shockwaveCameraShakeDuration: 0.2
+  nearMissBarShakeStrength: 0.18
+  nearMissBarShakeDuration: 0.5
+  interstitialFrequencyCap: 30
+  breathLevelInterval: 5
+  breathLevelMultiplier: 0.6
+  breathLevelTypeReduction: 1

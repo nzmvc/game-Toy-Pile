@@ -424,6 +424,16 @@ namespace Game.TileMatch
                         col = go.AddComponent<BoxCollider>();
                     }
 
+                    // Apply a satisfying toy physics material (high friction, low bounciness)
+                    col.sharedMaterial = new PhysicsMaterial("ToyMaterial")
+                    {
+                        staticFriction = 0.6f,
+                        dynamicFriction = 0.5f,
+                        bounciness = 0.1f,
+                        frictionCombine = PhysicsMaterialCombine.Maximum,
+                        bounceCombine = PhysicsMaterialCombine.Minimum
+                    };
+
                     TileObject tile = go.GetComponent<TileObject>();
                     if (tile == null)
                     {

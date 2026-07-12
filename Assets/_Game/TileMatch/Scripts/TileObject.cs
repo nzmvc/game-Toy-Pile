@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using Chassis.Juice;
 
 namespace Game.TileMatch
 {
@@ -82,7 +83,7 @@ namespace Game.TileMatch
                 StopCoroutine(_flyCoroutine);
             }
 
-            _flyCoroutine = StartCoroutine(FlyToSlotCoroutine(targetSlot, duration, onComplete));
+            _flyCoroutine = StartCoroutine(FlyToSlotCoroutine(targetSlot, duration, true, onComplete));
         }
 
         private void SetupTrail()
@@ -126,14 +127,18 @@ namespace Game.TileMatch
             {
                 StopCoroutine(_flyCoroutine);
             }
-            _flyCoroutine = StartCoroutine(FlyToSlotCoroutine(targetSlot, duration, null));
+            _flyCoroutine = StartCoroutine(FlyToSlotCoroutine(targetSlot, duration, false, null));
         }
 
-        private IEnumerator FlyToSlotCoroutine(Transform targetSlot, float duration, Action onComplete)
+        private IEnumerator FlyToSlotCoroutine(Transform targetSlot, float duration, bool useArc, Action onComplete)
         {
             Vector3 startPosition = transform.position;
             Quaternion startRotation = transform.rotation;
             float elapsed = 0f;
+
+            // Determine arc height based on the distance between start and target positions
+            float distance = Vector3.Distance(startPosition, targetSlot.position);
+            float arcHeight = useArc ? Mathf.Max(1.0f, distance * 0.35f) : 0f;
 
             while (elapsed < duration)
             {
@@ -145,7 +150,17 @@ namespace Game.TileMatch
 
                 if (targetSlot != null)
                 {
-                    transform.position = Vector3.Lerp(startPosition, targetSlot.position, tEase);
+                    // Calculate base linear position
+                    Vector3 linearPos = Vector3.Lerp(startPosition, targetSlot.position, tEase);
+                    
+                    // Add parabolic arc offset (sine curve peaks at t = 0.5)
+                    if (useArc)
+                    {
+                        float arcOffset = Mathf.Sin(tEase * Mathf.PI) * arcHeight;
+                        linearPos.y += arcOffset;
+                    }
+
+                    transform.position = linearPos;
                     transform.rotation = Quaternion.Slerp(startRotation, targetSlot.rotation, tEase);
                 }
                 else
@@ -171,6 +186,20 @@ namespace Game.TileMatch
 
             _flyCoroutine = null;
             onComplete?.Invoke();
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (IsCollected) return;
+
+            // Only squash if it hits with significant force to avoid endless jittering
+            if (collision.relativeVelocity.magnitude > 1.5f)
+            {
+                // Squash and stretch scale punch (e.g. compress along Y, expand along X and Z on impact)
+                float forceFactor = Mathf.Clamp01(collision.relativeVelocity.magnitude / 8f);
+                Vector3 punchScale = new Vector3(0.12f, -0.12f, 0.12f) * forceFactor;
+                TweenHelper.PunchScale(JuicePlayer.Instance, transform, punchScale, 0.15f);
+            }
         }
     }
 }
