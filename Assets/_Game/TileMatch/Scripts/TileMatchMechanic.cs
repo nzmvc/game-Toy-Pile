@@ -16,6 +16,11 @@ namespace Game.TileMatch
         [Tooltip("The collection bar component handling slot placements and matches.")]
         [SerializeField] private TileBar tileBar;
 
+        // Dummy static fields to prevent IL2CPP linker from stripping these collider components on mobile builds
+        private static BoxCollider _strippingPreventerBox;
+        private static SphereCollider _strippingPreventerSphere;
+        private static CapsuleCollider _strippingPreventerCapsule;
+
         private LevelData _levelData;
         private bool _isPlaying;
         private int _movesMade;
@@ -452,7 +457,7 @@ namespace Game.TileMatch
             Debug.Log($"[TileMatchMechanic] Shuffled {_spawnedObjects.Count} uncollected tiles.");
         }
 
-        private void SimulateWin()
+        public void SimulateWin()
         {
             var result = new LevelResult
             {
@@ -465,7 +470,7 @@ namespace Game.TileMatch
             EventBus.Publish(new LevelCompletedEvent { result = result });
         }
 
-        private void SimulateFail()
+        public void SimulateFail()
         {
             var result = new LevelResult
             {

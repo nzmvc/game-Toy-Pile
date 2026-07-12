@@ -385,6 +385,7 @@ GameObject:
   - component: {fileID: 360149051}
   - component: {fileID: 360149050}
   - component: {fileID: 360149049}
+  - component: {fileID: 360149052}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -466,6 +467,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 35, y: 0, z: 0}
+--- !u!114 &360149052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360149048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e10c0eb2e544b422da2670b45c6fbe95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Chassis.UI::Chassis.UI.MobileCameraFitter
+  referenceAspectX: 9
+  referenceAspectY: 16
+  referenceFov: 60
 --- !u!1 &554156507
 GameObject:
   m_ObjectHideFlags: 0
@@ -701,6 +717,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.TileMatch::Game.TileMatch.TileMatchTestBootstrap
   mechanic: {fileID: 0}
+  autoStart: 0
 --- !u!4 &876790578
 Transform:
   m_ObjectHideFlags: 0
@@ -1312,6 +1329,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce503a064aba04b6e81dfd21428fc046, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Chassis.UI::Chassis.UI.UIManager
+  mainMenuPanel: {fileID: 0}
+  hudPanel: {fileID: 0}
+  winPanel: {fileID: 0}
+  failPanel: {fileID: 0}
+  settingsPanel: {fileID: 0}
+  streakText: {fileID: 0}
+  levelNoText: {fileID: 0}
+  progressBar: {fileID: 0}
+  shuffleButton: {fileID: 0}
+  addSlotButton: {fileID: 0}
+  winCoinsText: {fileID: 0}
+  win2xButton: {fileID: 0}
+  continueFailButton: {fileID: 0}
+  soundToggle: {fileID: 0}
+  hapticsToggle: {fileID: 0}
 --- !u!4 &2020354912
 Transform:
   m_ObjectHideFlags: 0

@@ -205,10 +205,12 @@ namespace Chassis.UI
 
         public void OnPlayClicked()
         {
+            Debug.Log("[UIManager] OnPlayClicked: Publishing RequestStartGameEvent.");
             EventBus.Publish(new RequestStartGameEvent());
             
             if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.LevelEnd)
             {
+                Debug.Log("[UIManager] OnPlayClicked: GameManager state is LevelEnd. Going to next level.");
                 GameManager.Instance.GoToNextLevel();
             }
         }

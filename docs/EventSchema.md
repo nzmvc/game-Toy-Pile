@@ -2,9 +2,23 @@
 
 This document specifies the events and parameters sent to the analytics system. All analytics event names and parameters must follow this schema and be snake_case.
 
+---
+
 ## Events Reference
 
-### 1. Game Flow Events
+### 1. Session Events
+
+#### `session_start`
+Fired when the app is launched and a new gameplay session starts.
+
+#### `session_end`
+Fired when the app is closed, suspended, or sent to background.
+* **Parameters**:
+  * `duration` (float): Duration in seconds of the active session.
+
+---
+
+### 2. Game Flow Events
 
 #### `level_start`
 Fired when a level starts.
@@ -29,7 +43,7 @@ Fired when the player loses the level.
 
 ---
 
-### 2. Advertising Events
+### 3. Advertising Events
 
 #### `ad_offer`
 Fired when an ad (interstitial or rewarded) becomes eligible to show.
@@ -47,3 +61,28 @@ Fired when an ad starting event is successfully logged.
 Fired when the user watches a rewarded video fully and gets rewarded.
 * **Parameters**:
   * `placement` (string): Location where rewarded value was claimed.
+
+---
+
+### 4. In-App Purchase (IAP) Events
+
+#### `iap_initiated`
+Fired when a purchase process is initiated by the user.
+* **Parameters**:
+  * `sku` (string): The product ID of the item being purchased (e.g., `remove_ads`, `coin_pack_s`).
+
+#### `iap_purchase`
+Fired when an in-app purchase completes successfully.
+* **Parameters**:
+  * `sku` (string): The product ID of the purchased item.
+  * `price_usd` (float): Price of the package in US Dollars.
+
+---
+
+### 5. Application Feedback Events
+
+#### `rate_us_shown`
+Fired when the native "Rate Us" in-app review dialog is shown.
+
+#### `rate_us_accepted`
+Fired when the user interacts positively with the rate popup (initiating native flow).

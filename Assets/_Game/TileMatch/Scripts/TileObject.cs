@@ -66,9 +66,9 @@ namespace Game.TileMatch
             // Turn off physics simulation and collision response
             if (_rigidbody != null)
             {
-                _rigidbody.isKinematic = true;
                 _rigidbody.linearVelocity = Vector3.zero;
                 _rigidbody.angularVelocity = Vector3.zero;
+                _rigidbody.isKinematic = true;
             }
 
             if (_collider != null)

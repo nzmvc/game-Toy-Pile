@@ -30,3 +30,12 @@ IAP, kayıt, UI, juice) barındırır.
 - Multiplayer, sunucu tarafı, meta katman, turnuva sistemi (v2 işi).
 - Banner reklam varsayılan kapalı.
 - Editor dışında çalışmayan kod bırakma; her adım cihaz build'iyle uyumlu olmalı.
+
+## AOS Orkestrasyon & Görev Takibi
+Tüm Geliştirme ve planlama adımları `docs/BACKLOG.md` ve `aos.py` üzerinden takip edilmelidir:
+1. **İşe Başlarken:** Her sohbette veya büyük görevde ilk iş `python3 aos.py status` komutuyla aktif görevi teyit et.
+2. **Görev Durumu Güncelleme:**
+   - Bir göreve başlandığında: `python3 aos.py start <TASK_ID>` çalıştır.
+   - Bir görev bittiğinde: `python3 aos.py complete <TASK_ID>` çalıştır.
+3. **Kod Doğrulama:** Kod yazımı bittiğinde `python3 aos.py verify` ile geçici TODO/FIXME ifadelerini tarat ve çöz.
+4. **Çıktı Paneli:** Her yanıtın en altında projenin aktif görev durumunu belirten orkestrasyon panelini (ID, Aşama, Sonraki Adım) göster.
