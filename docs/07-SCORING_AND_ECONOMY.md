@@ -166,4 +166,4 @@ graph TD
 
 ---
 
-*Bu doküman [GameConfig.cs](../) ve [UIManager.cs](../) ile tutarlıdır.*
+*Bu doküman [GameConfig.cs](../Assets/_Chassis/Core/Model/GameConfig.cs) ve [UIManager.cs](../Assets/_Chassis/UI/Scripts/UIManager.cs) ile tutarlıdır.*

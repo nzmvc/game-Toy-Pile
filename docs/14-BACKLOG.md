@@ -74,5 +74,22 @@ gantt
 
 ---
 
+## E. Tasarım Senkron Görevleri
+
+Kaynak: 04/05/09 dokümanlarındaki "Değişiklik Geçmişi" tablosunda "Kod Etkisi: Var"
+işaretlenen satırlar (bkz. `GameFactory` ADR-0006). Görev kapanınca hem burası hem
+kaynak dokümanın rozeti 🟢 yapılır. Bağlam: Nazım cihaz testinde tasarımı "basit
+ama kullanışsız" buldu; kök neden analizi 3 somut soruna işaret etti (T-501/502/504)
++ görsel kimlik altyapısı (T-503).
+
+| Görev Kimliği | Görev Tanımı | Kaynak doküman (tarih) | Öncelik | Durum |
+|---|---|---|---|---|
+| **T-501** | `DifficultyService`'te typeCount tabanı 2→4 çıkarıldı: T≤3 iken bar (7 slot) matematiksel olarak asla dolamıyordu, near-miss/fail level ~15'e kadar imkânsızdı. `Assets/_Game/TileMatch/Scripts/DifficultyService.cs` | 04-GDD.md §6, 05-GAME_MECHANICS.md §2.4 (2026-07-13) | Yüksek | ✅ DONE (2026-07-13) |
+| **T-502** | Özel 3D prefablara (typeId 1-5) uygulanan düz HSV renk tinti kaldırıldı — dokulu modeller artık kendi materyaliyle görünüyor; tint yalnız fallback primitiflerde kalıyor. `TileObject.cs`, `TileMatchMechanic.cs` | 05-GAME_MECHANICS.md §8 (2026-07-13) | Yüksek | ✅ DONE (2026-07-13) |
+| **T-503** | Görsel kimlik altyapısı: `UITheme.cs` (sıcak palet: krem arka plan, mercan/nane butonlar) + `UIThemeApplier.cs` yazıldı. **İNSAN GÖREVİ:** Unity'de `Create > Chassis > UI Theme` ile asset oluştur, Canvas'a `UIThemeApplier` ekle, HUD/Win/Fail/Settings Image+TMP referanslarını bağla; Fredoka fontunu indirip TMP Font Asset Creator ile SDF üret ve ata | 09-SCREEN_DESIGN.md §6/7 (2026-07-13) | Yüksek | ⬜ TODO |
+| **T-504** | Yalnız 5/10 tip için özel model var (`tilePrefabs[0..4]`); typeId 6-10 hâlâ düz renkli primitif — üst seviyelerde tutarsız görünüyor. **İNSAN GÖREVİ:** `Assets/Low-Poly_Objects_Pack/Prefabs/URP/` altından 5 model daha seçip `Main.unity`'deki `TileMatchMechanic.tilePrefabs` listesine ekle | 05-GAME_MECHANICS.md §8 (2026-07-13) | Orta | ⬜ TODO |
+
+---
+
 ## 🛠️ Nasıl Güncellenir?
 Bu dosya projedeki tüm agentlar ve insan geliştirici (Nazım) tarafından ortak bir "Single Source of Truth" olarak güncellenir. Bir görev tamamlandığında `⬜ TODO` işareti `✅ DONE` olarak değiştirilir ve altına tamamlanma tarihi yazılır.

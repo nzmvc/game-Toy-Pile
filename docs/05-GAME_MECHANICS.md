@@ -2,6 +2,9 @@
 
 Bu doküman, Toy Pile'ın oyun mekaniğini, her etkileşimin teknik detayını ve parametrelerini kodla tutarlı biçimde açıklar.
 
+**Kod Senkron Durumu:** 🟡 Kısmi — §2.4/§6 (tür sayısı alt sınırı) ve §8 (renk/tint
+mantığı) kodda güncellendi; §8'deki eksik model kapsamı (T-504) insan işi
+
 ---
 
 ## 1. Obje Seçimi ve Toplama
@@ -75,6 +78,12 @@ CheckMatches():
 | Normal | slot < 6 | Obje eklenir |
 | **Near-miss** | slot == 6 | Bar titrer + gerilim sesi + haptik |
 | **Fail** | slot >= 7 ve eşleşme yok | Oyun kaybedilir |
+
+**Önemli kısıt (2026-07-13'te düzeltildi):** Aynı tip bitişik sıralandığı için bar
+en fazla `2 × typeCount` obje taşıyabilir eşleşmesiz (3.'sü her zaman anında pop
+eder). `2 × typeCount ≥ 7` olmadan (yani typeCount < 4 iken) near-miss/fail
+**hiçbir zaman gerçekleşemez** — `DifficultyService`'te typeCount tabanı artık 4
+(önceden 2'ydi, level 1'de fiilen 3 üretiyordu → ilk ~15 seviye kaybedilemezdi).
 
 ---
 
@@ -198,10 +207,23 @@ Color = HSVToRGB(hue, 0.85, 0.90);
 | 5 | 0.809 | Pembe-kırmızı |
 | 6 | 0.971 | Kırmızı |
 
-**Geometri:** `typeId % 4` ile primitif atanır:
+**Geometri:** `typeId % 4` ile primitif atanır (yalnız özel prefab atanmamış tipler için):
 - 0: Küp · 1: Küre · 2: Kapsül · 3: Silindir
 
-> **Not:** Production'da low-poly 3D modeller (meyve/oyuncak seti) kullanılacak. Şu anki primitifler prototip amaçlıdır.
+**Tint kuralı (2026-07-13'te düzeltildi):** `TileMatchMechanic.tilePrefabs` listesinde
+özel bir 3D model varsa (`typeId` 1–5, Low-Poly_Objects_Pack), HSV rengi **uygulanmaz**
+— `TileObject.Setup(..., useNaturalMaterial: true)` çağrılır ve modelin kendi
+materyali korunur. Düz HSV tint yalnız fallback primitiflere (küp/küre/kapsül/silindir)
+uygulanır; onlarda zaten doku olmadığı için renk tek ayırt edici sinyaldir. Önceden
+gerçek modeller de tintleniyordu — dokulu bir 3D objeyi düz renge boyamak "plastik/ucuz"
+görünüme yol açıyordu.
+
+> **İNSAN GÖREVİ (T-504):** Şu an yalnız 5 özel model atanmış (`tilePrefabs[0..4]`,
+> typeId 1–5); ama zorluk eğrisi typeCount'u 10'a kadar çıkarıyor. typeId 6–10 hâlâ
+> düz renkli primitiflere düşüyor — üst seviyelerde gerçek oyuncaklarla düz renkli
+> küp/küre karışık görünür. `Assets/Low-Poly_Objects_Pack/Prefabs/URP/` altından
+> 5 model daha seçip `Main.unity`'deki `TileMatchMechanic.tilePrefabs` listesine
+> (Inspector'dan) eklemek gerekiyor.
 
 ---
 
@@ -240,4 +262,16 @@ Win ekranında count-up animasyonuyla gösterilir (1 sn süre).
 
 ---
 
-*Bu doküman, [04-GDD.md](../) ile birlikte okunmalıdır. Parametre kaynak sütunları [GameConfig.cs](../) ile tutarlıdır.*
+## 11. Değişiklik Geçmişi
+*Yalnız kodu zaten yazılmış bir bölüm değişince satır ekle. Kod Etkisi "Var" ise
+`14-BACKLOG.md` → Tasarım Senkron Görevleri'ne T-5xx aç, rozeti 🔴/🟡 yap.*
+
+| Tarih | Değişen bölüm | Özet | Kod Etkisi | Backlog | Durum |
+|---|---|---|---|---|---|
+| 2026-07-13 | §2.4 (Bar Durumları) | T≥4 tabanı: near-miss/fail artık level 1'den gerçek | Var — `DifficultyService.cs` | T-501 | 🟢 Uygulandı |
+| 2026-07-13 | §8 (Obje Tipleri) | Özel prefablarda düz renk tinti kaldırıldı, yalnız fallback primitiflerde kalıyor | Var — `TileObject.cs`, `TileMatchMechanic.cs` | T-502 | 🟢 Uygulandı |
+| 2026-07-13 | §8 (Obje Tipleri) | 5/10 model kapsamı — typeId 6-10 hâlâ primitif | Var — Unity Inspector, prefab ataması | T-504 | 🔴 İnsan görevi bekliyor |
+
+---
+
+*Bu doküman, [04-GDD.md](04-GDD.md) ile birlikte okunmalıdır. Parametre kaynak sütunları [GameConfig.cs](../Assets/_Chassis/Core/Model/GameConfig.cs) ile tutarlıdır.*

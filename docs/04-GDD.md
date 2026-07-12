@@ -3,6 +3,8 @@
 **Sürüm:** v1.0 · **Tarih:** 12 Temmuz 2026  
 **Tür:** Satisfying Tap-Triple-Match · **Platform:** iOS / Android (Portre)  
 **Oturum hedefi:** 2–4 dk/seviye · **Kontrol:** Yalnızca tap (tek parmak)
+**Kod Senkron Durumu:** 🟡 Kısmi — mekanik risk açığı kodda düzeltildi (§6); görsel
+kimlik (§9/10) altyapısı hazır, Unity'de wiring bekliyor. Süreç: ADR-0006 (`GameFactory`)
 
 ---
 
@@ -129,6 +131,13 @@ Zorluk, `DifficultyService` tarafından seviye numarasına göre eğriyle hesapl
 | Toplam obje (N) | 18 | 63 | `GameConfig.totalObjectsCurve` |
 | Tür sayısı (T) | 3 | 10 | `GameConfig.typeCountCurve` |
 
+**Tür sayısı alt sınırı (T ≥ 4) — tasarım kuralı:** Toplama barı 7 slot olduğu ve
+aynı tipteki objeler bara bitişik sıralandığı için, bar yalnızca 2 haneye kadar
+her tipten taşıyabilir (3.'sü gelince anında pop olur). T=3 veya altıyla bar
+matematiksel olarak asla 7'ye ulaşamaz — near-miss ve fail **gerçekleşemez**.
+Bu yüzden T her seviyede en az **4** olmalı (`DifficultyService` bunu zorunlu
+kılar). Bu olmadan near-miss UI'ı (bar titremesi) sahte bir uyarı olur.
+
 ### Nefes Seviyeleri (Breath Levels)
 
 Her **5 seviyede bir** (yapılandırılabilir: `breathLevelInterval`) zorluk düşürülür:
@@ -154,7 +163,7 @@ Tamamen **algoritmik** — elle seviye tasarımı sıfır.
 5. Çözemezse seed +1000 ile tekrar dene (max 100 deneme)
 6. Çözülebilir layout bulunursa `LevelData` oluştur
 
-> Detaylı algoritma: [06-LEVELGEN.md](../)
+> Detaylı algoritma: [06-LEVELGEN.md](06-LEVELGEN.md)
 
 ---
 
@@ -209,6 +218,18 @@ Bu oyundaki her tasarım kararı aşağıdaki psikolojik kaldıraçlara karşı 
 - ❌ Gerçek IAP/Reklam SDK entegrasyonu
 - ❌ Sunucu tarafı
 - ❌ Store yayını öncesi ASO
+
+---
+
+## 12. Değişiklik Geçmişi
+*Yalnız kodu zaten yazılmış bir bölüm değişince satır ekle. Kod Etkisi "Var" ise
+`14-BACKLOG.md` → Tasarım Senkron Görevleri'ne T-5xx aç, rozeti 🔴/🟡 yap. Rozeti
+yalnız kodu güncelleyen taraf 🟢'ye çeker (`GameFactory` ADR-0006).*
+
+| Tarih | Değişen bölüm | Özet | Kod Etkisi | Backlog | Durum |
+|---|---|---|---|---|---|
+| 2026-07-13 | §6 (yeni tür sayısı alt sınırı kuralı) | T≥4 zorunluluğu eklendi: T≤3 iken near-miss/fail matematiksel olarak imkânsızdı (bar 7 slot, aynı tip bitişik sıralama) | Var — `DifficultyService.cs` | — | 🟢 Uygulandı |
+| 2026-07-13 | §9/10 (görsel kimlik) | Placeholder gri/mavi/turuncu palet yerine sıcak tema altyapısı (UITheme) planı | Var — Unity'de wiring gerekiyor | T-503 | 🟡 Kod hazır, wiring bekliyor |
 
 ---
 

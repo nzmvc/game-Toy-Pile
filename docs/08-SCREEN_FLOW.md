@@ -237,4 +237,4 @@ Son interstitial zamanı kontrol et
 
 ---
 
-*Bu doküman [UIManager.cs](../) ile senkrondur.*
+*Bu doküman [UIManager.cs](../Assets/_Chassis/UI/Scripts/UIManager.cs) ile senkrondur.*

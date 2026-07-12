@@ -159,4 +159,37 @@ flowchart TD
 
 ---
 
-*Bu doküman Makine 6'nın çıktı planıdır. Test sonuçları [13-QA.md](../) ve karar raporu DEVFLOW'a eklenir.*
+## 8. Ek: TikTok Reklam Senaryosu ve Kancaları (T-301 & T-302)
+
+### 🎯 3 Alternatif Başlangıç Kancası (T-302)
+
+#### Kanca 1: "Zeka Testi / Meydan Okuma" (IQ / Challenge Hook)
+* **Görsel:** Oyuncu ekranı dikey modda hızlıca doldurur. Bar `6/7` doludur, tam kaybedecekken şok dalgasıyla son 3'lüyü bulup kazanır.
+* **Metin Overlay:** "Sadece 130 IQ üzeri olanlar bu yığını kilitlemeden temizleyebilir! 🧠💥"
+* **Ses/Müzik:** Hızlı tempo, gerilimli tınılar, sonda büyük bir çan sesi (Win sfx).
+
+#### Kanca 2: "ASMR / Satisfying" (Rahatlatıcı / Düzenleme Kancası)
+* **Görsel:** Oyuncak yığını dökülürken çıkan fizik sesleri ve ardından ritmik olarak klik-klik-klik sesleriyle ardı ardına yapılan hızlı kombo eşleşmeler.
+* **Metin Overlay:** "Beynini rahatlatmak istiyorsan buraya gel... 🤤✨ #Satisfying"
+* **Ses/Müzik:** Müziksiz, sadece oyunun kendi yüksek kaliteli kombo sfx'leri (pitch artışlı) ve şok dalgası patlama sesleri.
+
+#### Kanca 3: "Dağınıklık vs Düzen" (Messy Room/Organization Hook)
+* **Görsel:** Split-screen (ikiye bölünmüş ekran). Üstte dağınık oda videosu, altta Toy Pile oynanışı ve yığının temizlenmesi.
+* **Metin Overlay:** "Odanı temizlemek istemediğinde yaptığın o aktivite... 🧸🧹"
+* **Ses/Müzik:** Trend bir TikTok arka plan müziği.
+
+---
+
+### 🎬 15 Saniyeli Reklam Oynanış Senaryosu (T-301)
+
+| Süre | Görsel Akış (Video) | Metin Overlay (Yazı) | Ses / Müzik (SFX) |
+| :--- | :--- | :--- | :--- |
+| **00:00 - 00:03** | **[Kanca]** Yukarıdan oyuncaklar slow-motion dökülür. Yere çarpınca esner/büzüşür. | "BU YIĞINI BİTİREBİLİR MİSİN? 🧐" | Tok düşme sesleri + Yükselen gerilim müziği |
+| **00:03 - 00:07** | **[Eşleştirme]** Ardı ardına 3 top toplanır. Ses tonu gitgide incelir (pitch artışı). | "KLİK! KLİK! KLİK! 💥" | Giderek incelen klikler ➔ Match Pop! |
+| **00:07 - 00:11** | **[Şok Dalgası]** Büyük patlamayla şok dalgası tüm yığını havaya savurur. | "ŞOK DALGASI! 🌊✨" | Tok patlama sesi + Kamera sarsıntı hışırtısı |
+| **00:11 - 00:13** | **[Near-Miss]** Oyuncu barı `6/7` doldurur, son anda eşleme yapıp kurtulur. | "EYVAH! KİLİTLENİYOR! 😱" | Kalp atışı sesi + Alarm tınısı (Near-Miss) |
+| **00:13 - 00:15** | **[Kazanma]** Ekran konfetiyle dolar ve CTA (Play Now) butonu belirir. | "KAZANDIN! 🎉 Play Now!" | Coşkulu zafer müziği (Win fanfare) |
+
+---
+
+*Bu doküman Makine 6'nın çıktı planıdır. Test sonuçları [13-QA.md](13-QA.md) ve karar raporu DEVFLOW'a eklenir.*

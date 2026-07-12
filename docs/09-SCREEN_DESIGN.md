@@ -1,6 +1,8 @@
 # Ekran Tasarım Rehberi — Toy Pile
 
 **Makine 4 Çıktısı (v1)** · Portre · Tek Parmak · Hyper-Casual
+**Kod Senkron Durumu:** 🟡 Kısmi — palet/font altyapısı (`UITheme.cs`) kodda hazır;
+Unity'de asset oluşturma + Image/TMP referanslarını bağlama + font import İNSAN GÖREVİ (T-503)
 
 ---
 
@@ -112,31 +114,42 @@ Canvas (MobileCanvasConfig)
 
 ---
 
-## 6. Tipografi (v1 — Minimal)
+## 6. Tipografi (v2 — hedef: Fredoka)
 
 | Kullanım | Font | Boyut (dp) | Not |
 |---|---|---|---|
-| HUD text | TextMeshPro default | 24-28 | Skor, seviye no |
-| Buton text | TextMeshPro default | 20-24 | Shuffle, Continue |
-| Büyük başlık | TextMeshPro default | 36-48 | "KAZANDIN!", "KAYBETTİN" |
-| Küçük metin | TextMeshPro default | 16-18 | Settings etiketleri |
+| HUD text | Fredoka (hedef) | 24-28 | Skor, seviye no |
+| Buton text | Fredoka (hedef) | 20-24 | Shuffle, Continue |
+| Büyük başlık | Fredoka SemiBold (hedef) | 36-48 | "KAZANDIN!", "KAYBETTİN" |
+| Küçük metin | Fredoka (hedef) | 16-18 | Settings etiketleri |
 
-> **v2'de** Google Fonts'tan bir font ailesi seçilecek (Outfit, Nunito veya Fredoka — yuvarlak, oyunsu).
+**Seçim gerekçesi:** Fredoka — yuvarlak, oyunsu, "toy" temasıyla uyumlu; Nunito/Outfit
+alternatif olarak kalabilir. **İNSAN GÖREVİ (T-503'ün parçası):** Google Fonts'tan
+Fredoka TTF indir, Unity'de Window > TextMeshPro > Font Asset Creator ile SDF font
+asset'i üret, `UITheme.gameFont` alanına ata — TMP font import Unity Editor dışında
+otomatikleştirilemez.
 
 ---
 
-## 7. Renk Paleti (v1 — Placeholder)
+## 7. Renk Paleti (v2 — sıcak tema, kod: `UITheme.cs`)
 
-| Kullanım | Renk | Hex |
+Placeholder gri/mavi/turuncu palet değiştirildi — Low-Poly oyuncak setinin sıcak
+tonlarıyla uyumlu, "satisfying" hissi destekleyen bir palet. Değerler `UITheme`
+ScriptableObject'inde (Inspector'dan ince ayar yapılabilir):
+
+| Kullanım | Renk | Hex (yaklaşık) |
 |---|---|---|
-| Arka plan | Açık gri | `#F0F0F0` |
-| HUD bar arka plan | Yarı saydam beyaz | `#FFFFFF CC` |
-| Başarı/Win | Yeşil | `#4CAF50` |
-| Başarısızlık/Fail | Kırmızı | `#F44336` |
-| Buton birincil | Mavi | `#2196F3` |
-| Buton ikincil | Turuncu | `#FF9800` |
+| Arka plan | Sıcak krem | `#FAF0DE` |
+| HUD bar arka plan | Yarı saydam sıcak beyaz | `#FFFAF0 D9` |
+| Buton birincil (Play, Next, Devam Et) | Mercan/turuncu | `#FF9A5C` |
+| Buton ikincil (rewarded) | Pastel nane yeşili | `#73C799` |
+| Başarı/Win | Yeşil (biraz yumuşatıldı) | `#4CBF73` |
+| Başarısızlık/Fail | Kırmızı (biraz yumuşatıldı) | `#E66661` |
 
-> **v2'de** oyunun temasına uygun bir renk paleti tasarlanacak.
+**İNSAN GÖREVİ (T-503):** `Create > Chassis > UI Theme` ile bir `UITheme` asset'i
+oluştur, `Main.unity`'deki Canvas'a `UIThemeApplier` component'i ekle, HUD/Win/Fail/
+Settings ekranlarındaki ilgili `Image`/`TMP_Text` referanslarını Inspector'dan
+listelere sürükle.
 
 ---
 
@@ -179,3 +192,13 @@ MainMenu → Settings (overlay)
 - **Batching**: UI elemanları mümkünse aynı atlas'tan
 - **Target FPS**: 60 FPS (30'a düşmesi kabul edilemez)
 - **Fizik**: 2D fizik FixedUpdate 50 Hz (default), UI bağımsız
+
+---
+
+## 11. Değişiklik Geçmişi
+*Yalnız kodu zaten yazılmış bir bölüm değişince satır ekle. Kod Etkisi "Var" ise
+`14-BACKLOG.md` → Tasarım Senkron Görevleri'ne T-5xx aç, rozeti 🔴/🟡 yap.*
+
+| Tarih | Değişen bölüm | Özet | Kod Etkisi | Backlog | Durum |
+|---|---|---|---|---|---|
+| 2026-07-13 | §6/§7 (renk paleti + tipografi) | Placeholder gri/mavi/turuncu → sıcak tema; `UITheme.cs`/`UIThemeApplier.cs` altyapısı yazıldı | Var — Unity'de asset oluşturma + wiring + font import | T-503 | 🔴 İnsan görevi bekliyor |

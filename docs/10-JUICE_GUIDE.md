@@ -188,4 +188,4 @@ Bir seviye oynanırken tüm aşağıdaki hisler tetiklenmeli:
 
 ---
 
-*Bu doküman [JuicePlayer.cs](../), [JuicePreset.cs](../) ve [TweenHelper.cs](../) ile tutarlıdır.*
+*Bu doküman [JuicePlayer.cs](../Assets/_Chassis/Juice/Scripts/JuicePlayer.cs), [JuicePreset.cs](../Assets/_Chassis/Juice/Scripts/JuicePreset.cs) ve [TweenHelper.cs](../Assets/_Chassis/Juice/Scripts/TweenHelper.cs) ile tutarlıdır.*
