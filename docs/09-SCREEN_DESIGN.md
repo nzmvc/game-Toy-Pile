@@ -110,7 +110,15 @@ Canvas (MobileCanvasConfig)
 | Buton minimum boyut | **48×48 dp** (~144px @3x) | Apple/Google HIG standardı |
 | Tile dokunma alanı | **60×60 dp** (~180px @3x) | Oyun elemanları biraz daha büyük |
 | Butonlar arası mesafe | **≥8 dp** (~24px @3x) | Yanlışlıkla basmayı önler |
-| Tile bar slot boyutu | **~100×100 dp** | 7 slot yan yana sığmalı |
+| Tile bar slot boyutu | ⚠️ bkz. not | 7 slot yan yana sığmalı |
+
+> **Düzeltme notu (2026-07-13):** Önceki "~100×100 dp" değeri yanlıştı — 7×100dp=700dp,
+> 1080px@3x referans genişliğin (~360dp) neredeyse 2 katı, hiç sığmaz. Gerçekte
+> `TileBar.slots` bir Canvas RectTransform değil, **3D world-space Transform** listesi
+> (`TileBar.cs`) — dp/px birimi burada geçerli değil, kameranın gördüğü alana göre
+> elle konumlandırılıyor. **İNSAN GÖREVİ:** cihazda/Play Mode'da 7 slotun da göründüğünü
+> ve birbirine girmediğini doğrula; gerekirse `Main.unity`'deki slot transform
+> pozisyonlarını/kamera FOV'unu ayarla.
 
 ---
 

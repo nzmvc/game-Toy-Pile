@@ -2,6 +2,8 @@
 
 Bu doküman, oyundaki puan hesaplama, coin ekonomisi, streak sistemi ve ödül mekanizmalarını detaylandırır.
 
+**Kod Senkron Durumu:** 🟢 Senkron — `CurrencyService.cs` ile coin artık kalıcı ve harcanabilir (2026-07-13)
+
 ---
 
 ## 1. Puan (Score) Sistemi
@@ -57,15 +59,22 @@ Win ekranında **count-up animasyonu** ile gösterilir:
 - Interpolasyon: Linear (0 → targetCoins)
 - Format: `"+{coins} Coins"`
 
-### 2.3 Coin Harcama Alanları (v1 Durumu)
+### 2.3 Coin Harcama Alanları (2026-07-13'te düzeltildi)
 
 | Harcama | Durum | Not |
 |---------|-------|-----|
-| Shop/Market | ❌ v2 işi | Henüz uygulanmadı |
-| Booster satın alma | ❌ v2 işi | Booster'lar şu an rewarded reklam ile |
+| **Shuffle booster** | ✅ Aktif | `GameConfig.shuffleCoinCost` (varsayılan 20) yeterse doğrudan harcanır; yetmezse rewarded reklama düşer |
+| +1 Slot booster (coin ile) | ❌ v2 işi | Şu an yalnız rewarded reklam |
+| Shop/Market ekranı | ❌ v2 işi | Ayrı bir mağaza ekranı yok — harcama doğrudan booster akışına gömülü |
 | Karakter/tema açma | ❌ v2 işi | Cosmetic system planlanmamış |
 
-> v1'de coin biriktirilir ama harcanmaz. Bu, oyuncuda "biriktirme motivasyonu" oluşturur (Zeigarnik etkisi). Harcama sistemi v2'de ekonomi dengesiyle birlikte tasarlanacak.
+> **Düzeltme notu:** Önceki metin "coin biriktirilir ama harcanmaz, bu Zeigarnik'tir"
+> diye bilinçli bir tasarım kararı gibi sunuyordu — ama coin aslında **hiç
+> saklanmıyordu bile** (yalnız Win ekranında count-up olarak gösterilip
+> kayboluyordu, `PlayerPrefs`'e hiç yazılmıyordu). Kapanmayan bir döngü Zeigarnik
+> değil, işlevsizliktir (A3 ajan incelemesi, 2026-07-13). Artık `CurrencyService`
+> ile kalıcı ve en az bir yerde harcanabiliyor; biriktirme gerilimi hâlâ var
+> (her booster'da tükenmeyecek kadar mı biriktirdim?) ama artık gerçek bir amacı da var.
 
 ---
 
@@ -90,9 +99,12 @@ MainMenu ekranında `"Streak: {value}"` formatında gösterilir.
 
 - **Kayıp korkusu (loss aversion):** Streak'i kaybetmemek için oyuncu daha dikkatli oynar.
 - **Zeigarnik etkisi:** "Streak'imi devam ettirmeliyim" hissi D1 dönüş oranını artırır.
-- **Near-miss ile sinerjisi:** 6/7 bar doluyken oyuncu streak'i düşünür → gerilim artar → rewarded reklam dönüşümü yükselir.
+- **Near-miss ile sinerjisi:** 6/7 bar doluyken oyuncu streak'i düşünür → gerilim artar → rewarded reklam dönüşümü yükselir. *(İzlenim — ölçülmedi.)*
 
-> v2'de streak ödül sistemi eklenebilir (ör: 5 streak = özel partikül, 10 streak = bonus coin).
+**Milestone (2026-07-13 eklendi):** Her 5 streak'te (`GameConfig.streakMilestoneInterval`)
+normal win'den daha güçlü bir kamera shake + `StreakMilestoneEvent` tetiklenir —
+önceden streak salt ikili (win/reset) bir sayaçtı, ara hedef/checkpoint yoktu.
+> v2'de görsel bir rozet/parçacık (UI tarafı) eklenebilir; şimdilik yalnız juice.
 
 ---
 
@@ -131,6 +143,7 @@ Tüm dengeleme değerleri `GameConfig` ScriptableObject'te tutulur. Koda sabit g
 |-----------|---------------|-------|
 | `matchScore` | 100 | GameConfig |
 | Coin dönüşüm oranı | score / 10 | UIManager (hardcoded — v2'de config'e taşınmalı) |
+| `shuffleCoinCost` | 20 | GameConfig (2026-07-13 eklendi) |
 | `maxBarSlots` | 7 | GameConfig |
 | Genişletilmiş slot | 8 | UIManager (hardcoded) |
 
@@ -148,10 +161,14 @@ graph TD
     C --> D{"2x Reward izledi mi?"}
     D -- Evet --> E["Coin × 2"]
     D -- Hayır --> F["Normal coin"]
-    E --> G["Coin birikir (v1'de harcanmaz)"]
+    E --> G["Coin kalıcı olarak birikir (CurrencyService)"]
     F --> G
+    G --> K["Shuffle: yeterse coin ile aç, yetmezse rewarded"]
     G --> H["Streak artar"]
-    H --> I["Streak MainMenu'de gösterilir"]
+    H --> M{"Streak 5'in katı mı?"}
+    M -- Evet --> N["Milestone: güçlü kamera shake + StreakMilestoneEvent"]
+    M -- Hayır --> I
+    N --> I["Streak MainMenu'de gösterilir"]
     I --> J["Oyuncu tekrar oynamaya motive olur"]
 ```
 
@@ -160,9 +177,20 @@ graph TD
 | Placement | Ekonomik Etki |
 |-----------|---------------|
 | `win_2x_reward` | Coin × 2 |
-| `shuffle_booster` | Dolaylı (seviyeyi kazanma şansı artar) |
+| `shuffle_booster` | **Önce coin denenir** (yeterse ücretsiz reklam yok); yetmezse dolaylı (seviyeyi kazanma şansı artar) |
 | `add_slot_booster` | Dolaylı (fail'den kurtulma) |
 | `continue_fail_booster` | Dolaylı (streak korunur + seviye devam) |
+
+---
+
+## 7. Değişiklik Geçmişi
+*Yalnız kodu zaten yazılmış bir bölüm değişince satır ekle. Kod Etkisi "Var" ise
+`14-BACKLOG.md` → Tasarım Senkron Görevleri'ne T-5xx aç, rozeti 🔴/🟡 yap.*
+
+| Tarih | Değişen bölüm | Özet | Kod Etkisi | Backlog | Durum |
+|---|---|---|---|---|---|
+| 2026-07-13 | §2.3, §3.4, §6 | Coin artık kalıcı ve Shuffle'da harcanabiliyor (A3 ajan incelemesi: coin işlevsizdi) | Var — `CurrencyService.cs`, `UIManager.cs`, `GameConfig.cs` | — | 🟢 Uygulandı |
+| 2026-07-13 | §3.4 | Streak 5'in katlarında milestone juice eklendi (ara kilometre taşı yoktu) | Var — `TileMatchMechanic.cs`, `GameConfig.cs` | — | 🟢 Uygulandı |
 
 ---
 

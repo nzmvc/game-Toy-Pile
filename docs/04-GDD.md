@@ -1,10 +1,11 @@
 # Toy Pile — Game Design Document (GDD)
 
-**Sürüm:** v1.0 · **Tarih:** 12 Temmuz 2026  
+**Sürüm:** v1.1 · **Tarih:** 12-13 Temmuz 2026 (A3/A4 ajan incelemesi sonrası revize)
 **Tür:** Satisfying Tap-Triple-Match · **Platform:** iOS / Android (Portre)  
-**Oturum hedefi:** 2–4 dk/seviye · **Kontrol:** Yalnızca tap (tek parmak)
-**Kod Senkron Durumu:** 🟡 Kısmi — mekanik risk açığı kodda düzeltildi (§6); görsel
-kimlik (§9/10) altyapısı hazır, Unity'de wiring bekliyor. Süreç: ADR-0006 (`GameFactory`)
+**Oturum hedefi:** erken seviyeler ~30-70 sn, üst seviyeler 2-4 dk · **Kontrol:** Yalnızca tap
+**Kod Senkron Durumu:** 🟡 Kısmi — mekanik/ekonomi/juice düzeltmeleri kodda tamam
+(§6, §9); görsel kimlik wiring + font import hâlâ Unity'de bekliyor (T-503).
+Süreç: ADR-0006 (`GameFactory`)
 
 ---
 
@@ -141,8 +142,12 @@ kılar). Bu olmadan near-miss UI'ı (bar titremesi) sahte bir uyarı olur.
 ### Nefes Seviyeleri (Breath Levels)
 
 Her **5 seviyede bir** (yapılandırılabilir: `breathLevelInterval`) zorluk düşürülür:
-- N × 0.6 çarpanı (`breathLevelMultiplier`)
-- T − 1 azaltma (`breathLevelTypeReduction`)
+- N × 0.6 çarpanı (`breathLevelMultiplier`) — tam etkili, seviye kısalır.
+- T − 1 azaltma (`breathLevelTypeReduction`) — **§6'daki T≥4 tabanı yüzünden erken
+  seviyelerde (T eğrisi henüz 4-5 civarındayken) çoğu zaman görünür etkisi olmaz**
+  (2026-07-13 düzeltmesi: taban indirimden SONRA uygulanıyor, güvenlik amaçlı).
+  Curve T yükseldikçe (T>5 civarı) tür azaltma tekrar hissedilir olur. Nefes
+  seviyesinin asıl kolaylaştırıcı etkisi bu aralıkta yalnız obje sayısı azalmasıdır.
 
 **Amaç:** Near-miss ve akış (flow) dengesini korumak. Oyuncu sürekli zorlanmaz, "başardım" hissinin ritmik olarak tekrarlanması sağlanır.
 
@@ -171,10 +176,14 @@ Tamamen **algoritmik** — elle seviye tasarımı sıfır.
 
 | Metrik | Hedef |
 |--------|-------|
-| Seviye süresi | 2–4 dk |
+| Seviye süresi (erken seviyeler, N≈18-21) | **~30-70 sn** (2026-07-13 düzeltmesi — eski "2-4 dk" hedefi gerçek obje sayısıyla tutarsızdı) |
+| Seviye süresi (üst seviyeler, N→63) | 2–4 dk'ya doğru uzar |
 | Oturum süresi (günlük) | 15–20 dk |
 | Oturum uzunluğu | 2–5 dk (kuyruk/metro/mola) |
 
+**Not:** Kısa açılış seviyeleri hyper-casual onboarding için doğru tercih (hızlı ilk
+kazanım); "2-4 dk" hedefi yalnız üst seviyelerde gerçekleşir, dokümanın eski hâli
+level 1'i de aynı hedefe bağlıyordu — bu artık düzeltildi, kod değişmedi.
 **Süre baskısı yok** (zen modu). Timer v2 işi.
 
 ---
@@ -184,13 +193,16 @@ Tamamen **algoritmik** — elle seviye tasarımı sıfır.
 | Tür | Placement | Koşul |
 |-----|-----------|-------|
 | **Interstitial** | Seviye sonu (Win → Next) | Frequency cap: min 30 sn aralık |
-| **Rewarded** | Shuffle booster | Oyuncu tıklarsa |
+| **Coin** (2026-07-13 eklendi) | Shuffle booster | Yeterli coin varsa (`GameConfig.shuffleCoinCost`, varsayılan 20) doğrudan harcanır |
+| **Rewarded** | Shuffle booster | Coin yetmezse fallback |
 | **Rewarded** | +1 Slot booster | Oyuncu tıklarsa |
 | **Rewarded** | Fail → Devam et | Oyuncu tıklarsa |
 | **Rewarded** | Win → 2x ödül | Oyuncu tıklarsa |
 | **IAP** | remove_ads (non-consumable) | v2 işi |
 
 > `remove_ads` satın alınmışsa interstitial'lar kapanır, rewarded açık kalır.
+> Coin artık `CurrencyService` ile kalıcı (önceden yalnız Win ekranında gösterilip
+> hiç saklanmıyordu — kazanılan coin'in hiçbir işlevi yoktu). Detay: 07-SCORING_AND_ECONOMY.md
 
 ---
 
@@ -230,6 +242,9 @@ yalnız kodu güncelleyen taraf 🟢'ye çeker (`GameFactory` ADR-0006).*
 |---|---|---|---|---|---|
 | 2026-07-13 | §6 (yeni tür sayısı alt sınırı kuralı) | T≥4 zorunluluğu eklendi: T≤3 iken near-miss/fail matematiksel olarak imkânsızdı (bar 7 slot, aynı tip bitişik sıralama) | Var — `DifficultyService.cs` | — | 🟢 Uygulandı |
 | 2026-07-13 | §9/10 (görsel kimlik) | Placeholder gri/mavi/turuncu palet yerine sıcak tema altyapısı (UITheme) planı | Var — Unity'de wiring gerekiyor | T-503 | 🟡 Kod hazır, wiring bekliyor |
+| 2026-07-13 | §6 (nefes seviyesi açıklaması) | A3 ajan incelemesi: T-1 azaltma erken seviyelerde T≥4 tabanı yüzünden görünür etki yaratmıyor; metin doğru davranışı yansıtacak şekilde düzeltildi | Yok — yalnız doküman doğruluğu | — | 🟢 Uygulandı |
+| 2026-07-13 | §8 (oturum ritmi) | A3 ajan incelemesi: "2-4 dk/seviye" hedefi level 1'in gerçek obje sayısıyla (18) tutarsızdı; erken/geç seviye ayrımıyla düzeltildi | Yok — yalnız doküman doğruluğu | — | 🟢 Uygulandı |
+| 2026-07-13 | §9 (monetizasyon) | Coin artık `CurrencyService` ile kalıcı; Shuffle booster coin ile de açılabiliyor (A3: "coin işlevsizdi") | Var — `CurrencyService.cs`, `UIManager.cs`, `GameConfig.cs` | — | 🟢 Uygulandı |
 
 ---
 

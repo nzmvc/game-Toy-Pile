@@ -2,6 +2,9 @@
 
 Bu doküman, oyundaki her etkileşim anı için partikül, ses ve haptik üçlüsünün tasarım kararlarını, parametrelerini ve uygulama detaylarını belgelemektedir.
 
+**Kod Senkron Durumu:** 🟡 Kısmi — kombo escalasyonu ve fail haptiği kodda tamam;
+fail sesi/partikülü ve genel partikül prefabları (T-203) Unity'de insan işi
+
 ---
 
 ## 1. Juice Felsefesi
@@ -42,10 +45,12 @@ JuicePlayer.Instance.ShakeCamera(strength, duration); // Şok dalgası
 |-----------|----------|-----|--------|-------|---------|
 | **Tap (obje seçimi)** | `clickPreset.particlePrefab` | Click SFX | Light | PunchScale (−0.2, +0.2, −0.2 / 0.15 sn) | — |
 | **Uçuş (bara gidiş)** | — | — | — | Cubic ease-out coroutine | TrailRenderer (obje renginde) |
-| **Pop (3'lü eşleşme)** | `matchPreset.particlePrefab` | Pop SFX (kombo pitch) | Medium/Heavy | — | Şok dalgası + Kamera shake |
-| **Kombo zinciri** | (match preset tekrar) | Pitch kademeli artar | (match preset) | — | pitch: 1.0 → 1.08 → 1.16... |
+| **Pop (3'lü eşleşme)** | `matchPreset.particlePrefab` (kombo ile ölçeklenir) | Pop SFX (kombo pitch) | Medium (combo≥3'te Heavy'e yükselir) | — | Şok dalgası + Kamera shake |
+| **Kombo zinciri** | Ölçek: 1.0 → 1.4x (combo 5+'ta tavan) | Pitch kademeli artar | Combo≥3: Heavy | — | pitch: 1.0 → 1.08 → 1.16... |
 | **Near-miss (6/7 bar)** | `nearMissPreset.particlePrefab` | Gerilim SFX | Heavy | ShakePosition (bar, 0.15, 0.5 sn) | — |
 | **Win** | `winPreset.particlePrefab` (konfeti) | Win SFX | Heavy | — | Kamera önünde konfeti |
+| **Streak milestone (5'in katı)** | — | — | — | ShakeCamera (0.35, 0.35 sn — normal pop'tan güçlü) | `StreakMilestoneEvent` |
+| **Fail** | `failPreset.particlePrefab` (henüz atanmadı) | `failPreset.audioClip` (henüz atanmadı) | **Medium** (2026-07-13'te 0'dan atandı) | — | Önceden tamamen sessizdi |
 | **Shuffle** | — | — | — | — | Objeler havaya savrulur (fizik impulse) |
 | **Şok dalgası** | — | — | — | ShakePosition (kamera) | Physics.AddExplosionForce |
 
@@ -180,11 +185,24 @@ Bir seviye oynanırken tüm aşağıdaki hisler tetiklenmeli:
 - [x] **Tap** → Obje squash-punch ile basılır
 - [x] **Uçuş** → Arkasında renkli trail bırakır
 - [x] **Pop** → Partikül patlaması + ses + haptik
-- [x] **Kombo** → SFX pitch kademeli artar
+- [x] **Kombo** → SFX pitch **+ partikül ölçeği + haptik** kademeli artar (2026-07-13: önceden yalnız ses tepki veriyordu)
 - [x] **Şok dalgası** → Fiziksel impulse + mikro kamera shake
 - [x] **Near-miss** → Bar titremesi + gerilim sesi + haptik
 - [x] **Win** → Konfeti + zafer sesi + haptik
-- [ ] **Fail** → (v2 — özel fail efekti henüz eklenmedi)
+- [x] **Streak milestone** (5'in katı) → Güçlü kamera shake (2026-07-13 eklendi — önceden yoktu)
+- [~] **Fail** → Haptik atandı (Medium); ses/partikül hâlâ boş — **İNSAN GÖREVİ (T-506)**
+
+---
+
+## 10. Değişiklik Geçmişi
+*Yalnız kodu zaten yazılmış bir bölüm değişince satır ekle. Kod Etkisi "Var" ise
+`14-BACKLOG.md` → Tasarım Senkron Görevleri'ne T-5xx aç, rozeti 🔴/🟡 yap.*
+
+| Tarih | Değişen bölüm | Özet | Kod Etkisi | Backlog | Durum |
+|---|---|---|---|---|---|
+| 2026-07-13 | §3 (kombo satırı) | Kombo artık partikül ölçeği + haptik escalasyonu da tetikliyor, yalnız pitch değil (A4 ajan incelemesi) | Var — `JuicePlayer.cs` | — | 🟢 Uygulandı |
+| 2026-07-13 | §9 (Fail checklist) | FailPreset hapticStrength=Medium atandı; ses/partikül hâlâ boş | Var — Unity'de asset seçimi gerekiyor | T-506 | 🔴 İnsan görevi bekliyor |
+| 2026-07-13 | §3 (streak milestone) | Streak 5'in katlarında güçlü kamera shake eklendi (A3: ara kilometre taşı yoktu) | Var — `TileMatchMechanic.cs` | — | 🟢 Uygulandı |
 
 ---
 

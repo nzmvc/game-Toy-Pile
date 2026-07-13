@@ -76,11 +76,13 @@ gantt
 
 ## E. Tasarım Senkron Görevleri
 
-Kaynak: 04/05/09 dokümanlarındaki "Değişiklik Geçmişi" tablosunda "Kod Etkisi: Var"
-işaretlenen satırlar (bkz. `GameFactory` ADR-0006). Görev kapanınca hem burası hem
-kaynak dokümanın rozeti 🟢 yapılır. Bağlam: Nazım cihaz testinde tasarımı "basit
-ama kullanışsız" buldu; kök neden analizi 3 somut soruna işaret etti (T-501/502/504)
-+ görsel kimlik altyapısı (T-503).
+Kaynak: 04/05/07/09/10 dokümanlarındaki "Değişiklik Geçmişi" tablosunda "Kod Etkisi:
+Var" işaretlenen satırlar (bkz. `GameFactory` ADR-0006). Görev kapanınca hem burası
+hem kaynak dokümanın rozeti 🟢 yapılır. Bağlam: Nazım cihaz testinde tasarımı "basit
+ama kullanışsız" buldu; kök neden analizi + **A3/A4 ajan incelemesi** (2026-07-13,
+GameFactory `agents/A3-gdd` ve `A4-gorsel` personalarıyla) toplam 10 somut bulgu
+çıkardı. 8'i kodda uygulandı (T-501/502/505'in kod kısmı hariç kalanlar), 2'si
+insan görevi olarak kaldı (T-503, T-506) + 1 yenisi eklendi (T-505).
 
 | Görev Kimliği | Görev Tanımı | Kaynak doküman (tarih) | Öncelik | Durum |
 |---|---|---|---|---|
@@ -88,6 +90,8 @@ ama kullanışsız" buldu; kök neden analizi 3 somut soruna işaret etti (T-501
 | **T-502** | Özel 3D prefablara (typeId 1-5) uygulanan düz HSV renk tinti kaldırıldı — dokulu modeller artık kendi materyaliyle görünüyor; tint yalnız fallback primitiflerde kalıyor. `TileObject.cs`, `TileMatchMechanic.cs` | 05-GAME_MECHANICS.md §8 (2026-07-13) | Yüksek | ✅ DONE (2026-07-13) |
 | **T-503** | Görsel kimlik altyapısı: `UITheme.cs` (sıcak palet: krem arka plan, mercan/nane butonlar) + `UIThemeApplier.cs` yazıldı. **İNSAN GÖREVİ:** Unity'de `Create > Chassis > UI Theme` ile asset oluştur, Canvas'a `UIThemeApplier` ekle, HUD/Win/Fail/Settings Image+TMP referanslarını bağla; Fredoka fontunu indirip TMP Font Asset Creator ile SDF üret ve ata | 09-SCREEN_DESIGN.md §6/7 (2026-07-13) | Yüksek | ⬜ TODO |
 | **T-504** | Yalnız 5/10 tip için özel model var (`tilePrefabs[0..4]`); typeId 6-10 hâlâ düz renkli primitif — üst seviyelerde tutarsız görünüyor. **İNSAN GÖREVİ:** `Assets/Low-Poly_Objects_Pack/Prefabs/URP/` altından 5 model daha seçip `Main.unity`'deki `TileMatchMechanic.tilePrefabs` listesine ekle | 05-GAME_MECHANICS.md §8 (2026-07-13) | Orta | ⬜ TODO |
+| **T-505** | Rewarded booster butonlarında (Shuffle yetersiz coin durumunda, +1 Slot, Fail-devam) reklam göstereceğine dair görsel işaret (▶ rozeti) yok — A4 ajan incelemesi. **İNSAN GÖREVİ:** buton prefab'larına küçük bir "▶" ikon/rozeti child-object olarak ekle (Unity prefab değişikliği, koddan güvenle otomatikleştirilemez) | 08-SCREEN_FLOW.md (2026-07-13) | Düşük | ⬜ TODO |
+| **T-506** | `FailPreset.asset`'te hapticStrength atandı (Medium) ama audioClip ve particlePrefab hâlâ boş — fail anı sessiz kalıyor. **İNSAN GÖREVİ:** `Casual Game Sounds U6` paketindeki `DM-CGS-01..50.wav` dosyaları adsız — dinleyerek uygun bir "kayıp/olumsuz" tonu seçip `FailPreset.asset`'e ata; T-203 kapsamında bir fail partikülü de ekle | 10-JUICE_GUIDE.md §9 (2026-07-13) | Orta | ⬜ TODO |
 
 ---
 
