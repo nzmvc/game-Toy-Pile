@@ -31,6 +31,8 @@ namespace Chassis.UI
 
         [Header("Metin")]
         [SerializeField] private List<TMP_Text> themedTexts = new List<TMP_Text>();
+        [Tooltip("Buton üzerindeki TMP metinleri — theme.buttonTextColor uygulanır (kontrast fix).")]
+        [SerializeField] private List<TMP_Text> buttonTexts = new List<TMP_Text>();
 
         private void Awake()
         {
@@ -47,9 +49,18 @@ namespace Chassis.UI
             Apply(winImages, theme.winColor);
             Apply(failImages, theme.failColor);
 
+            foreach (var text in buttonTexts)
+            {
+                if (text != null) text.color = theme.buttonTextColor;
+            }
+
             if (theme.gameFont != null)
             {
                 foreach (var text in themedTexts)
+                {
+                    if (text != null) text.font = theme.gameFont;
+                }
+                foreach (var text in buttonTexts)
                 {
                     if (text != null) text.font = theme.gameFont;
                 }

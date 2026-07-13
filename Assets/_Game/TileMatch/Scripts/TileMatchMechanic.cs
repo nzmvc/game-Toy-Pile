@@ -225,6 +225,10 @@ namespace Game.TileMatch
                 scoreAdded = addedScore
             });
 
+            // Chassis-level score event (HUD listens to this, not the game-specific MatchPoppedEvent,
+            // to keep Chassis.UI decoupled from Game.TileMatch — see AGENTS.md dependency direction)
+            EventBus.Publish(new ScoreChangedEvent { newScore = _score, delta = addedScore });
+
             // Update progress level bar
             if (_totalSpawnedCount > 0 && tileBar != null)
             {
@@ -276,8 +280,8 @@ namespace Game.TileMatch
                 _isPlaying = false;
 
                 // Increment win streak on success
-                int streak = PlayerPrefs.GetInt("WinStreak", 0);
-                PlayerPrefs.SetInt("WinStreak", streak + 1);
+                int streak = PlayerPrefs.GetInt("WinStreak", 0) + 1;
+                PlayerPrefs.SetInt("WinStreak", streak);
                 PlayerPrefs.Save();
 
                 var result = new LevelResult
@@ -294,6 +298,19 @@ namespace Game.TileMatch
                 // Trigger win victory juice preset
                 Vector3 camCenter = Camera.main != null ? Camera.main.transform.position + Camera.main.transform.forward * 5f : Vector3.zero;
                 JuicePlayer.Instance.PlayWin(camCenter);
+
+                // Streak milestone: every N wins (default 5), a stronger camera shake marks the
+                // occasion as more than "just another win" — Zeigarnik needs a felt checkpoint,
+                // not only a silent counter (see 04-GDD.md Değişiklik Geçmişi).
+                var gameConfig = ServiceLocator.Get<GameConfig>();
+                int milestoneInterval = gameConfig != null ? gameConfig.streakMilestoneInterval : 5;
+                if (milestoneInterval > 0 && streak % milestoneInterval == 0)
+                {
+                    float shakeStrength = gameConfig != null ? gameConfig.streakMilestoneCameraShakeStrength : 0.35f;
+                    float shakeDuration = gameConfig != null ? gameConfig.streakMilestoneCameraShakeDuration : 0.35f;
+                    JuicePlayer.Instance.ShakeCamera(shakeStrength, shakeDuration);
+                    EventBus.Publish(new StreakMilestoneEvent { streak = streak });
+                }
 
                 EventBus.Publish(new LevelCompletedEvent { result = result });
             }

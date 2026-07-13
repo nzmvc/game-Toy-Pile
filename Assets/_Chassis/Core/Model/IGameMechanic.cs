@@ -35,4 +35,14 @@ namespace Chassis.Core
     {
         public float progress; // Value range: [0.0..1.0]
     }
+
+    /// <summary>
+    /// Event publication when the running in-level score changes (e.g. after a match pop),
+    /// so HUD score displays can update live instead of only at level end.
+    /// </summary>
+    public struct ScoreChangedEvent
+    {
+        public int newScore;
+        public int delta;
+    }
 }

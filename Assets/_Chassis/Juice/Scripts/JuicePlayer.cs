@@ -67,7 +67,8 @@ namespace Chassis.Juice
         {
             if (matchPreset != null)
             {
-                PlayPreset(matchPreset, position, true);
+                int combo = UpdateComboState();
+                PlayPreset(matchPreset, position, true, combo);
             }
         }
 
@@ -96,6 +97,28 @@ namespace Chassis.Juice
             }
         }
 
+        /// <summary>
+        /// Advances (or resets, if the combo window elapsed) the combo counter. Computed once
+        /// per match so pitch, particle scale, and haptic escalation all agree on the same value
+        /// (previously only pitch scaled with combo — see 05-GAME_MECHANICS.md Değişiklik Geçmişi).
+        /// </summary>
+        private int UpdateComboState()
+        {
+            var config = ServiceLocator.Get<GameConfig>();
+            float window = config != null ? config.comboWindow : 2.0f;
+
+            if (Time.time - _lastMatchTime < window)
+            {
+                _comboCount++;
+            }
+            else
+            {
+                _comboCount = 0;
+            }
+            _lastMatchTime = Time.time;
+            return _comboCount;
+        }
+
         public void ShakeCamera(float strength, float duration)
         {
             if (Camera.main != null)
@@ -104,30 +127,38 @@ namespace Chassis.Juice
             }
         }
 
-        private void PlayPreset(JuicePreset preset, Vector3 position, bool isMatch)
+        private void PlayPreset(JuicePreset preset, Vector3 position, bool isMatch, int comboCount = 0)
         {
             if (preset == null) return;
 
-            // 1. Play Particles (Object Pooled)
+            // 1. Play Particles (Object Pooled) — scale up slightly with combo so the escalation
+            // is visible, not just audible (previously only audio pitch reacted to combos).
             if (preset.particlePrefab != null)
             {
-                SpawnPooledParticle(preset.particlePrefab, position, preset.particleDuration);
+                float particleScale = isMatch ? 1f + Mathf.Min(comboCount, 5) * 0.08f : 1f;
+                SpawnPooledParticle(preset.particlePrefab, position, preset.particleDuration, particleScale);
             }
 
             // 2. Play Audio (Audio Source Pooled with Pitch)
             if (preset.audioClip != null)
             {
-                PlayAudio(preset.audioClip, preset.volume, isMatch);
+                PlayAudio(preset.audioClip, preset.volume, isMatch, comboCount);
             }
 
-            // 3. Play Haptics
-            if (preset.hapticStrength != HapticStrength.None)
+            // 3. Play Haptics — escalate one tier at combo>=3 so a hot streak is felt, not
+            // just heard (capped at Heavy; a preset already at Heavy stays Heavy).
+            HapticStrength haptic = preset.hapticStrength;
+            if (isMatch && comboCount >= 3 && haptic != HapticStrength.None)
             {
-                TriggerHaptic(preset.hapticStrength);
+                haptic = HapticStrength.Heavy;
+            }
+            if (haptic != HapticStrength.None)
+            {
+                TriggerHaptic(haptic);
             }
         }
 
-        private void SpawnPooledParticle(GameObject prefab, Vector3 position, float duration)
+        private void SpawnPooledParticle(GameObject prefab, Vector3 position, float duration, float scaleMultiplier = 1f)
         {
             if (!_particlePools.TryGetValue(prefab, out Queue<GameObject> pool))
             {
@@ -154,6 +185,10 @@ namespace Chassis.Juice
                 instance = Instantiate(prefab, position, Quaternion.identity, transform);
             }
 
+            // Apply combo scale fresh from the prefab's original scale each time (not the
+            // pooled instance's current scale) so repeated reuse never compounds the multiplier.
+            instance.transform.localScale = prefab.transform.localScale * scaleMultiplier;
+
             // Start coroutine to return to pool
             StartCoroutine(ReturnToPoolCoroutine(prefab, instance, duration));
         }
@@ -171,7 +206,7 @@ namespace Chassis.Juice
             }
         }
 
-        private void PlayAudio(AudioClip clip, float volume, bool isMatch)
+        private void PlayAudio(AudioClip clip, float volume, bool isMatch, int comboCount = 0)
         {
             AudioSource source = GetAvailableAudioSource();
             if (source == null) return;
@@ -179,25 +214,14 @@ namespace Chassis.Juice
             source.clip = clip;
             source.volume = volume;
 
-            float pitch = 1.0f;
+            float pitch;
             if (isMatch)
             {
                 var config = ServiceLocator.Get<GameConfig>();
-                float window = config != null ? config.comboWindow : 2.0f;
                 float step = config != null ? config.comboPitchStep : 0.08f;
                 float maxPitch = config != null ? config.comboMaxPitch : 1.5f;
 
-                if (Time.time - _lastMatchTime < window)
-                {
-                    _comboCount++;
-                }
-                else
-                {
-                    _comboCount = 0;
-                }
-
-                _lastMatchTime = Time.time;
-                pitch = 1.0f + (_comboCount * step);
+                pitch = 1.0f + (comboCount * step);
                 pitch = Mathf.Min(pitch, maxPitch);
             }
             else

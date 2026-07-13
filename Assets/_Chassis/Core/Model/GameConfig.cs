@@ -83,5 +83,19 @@ namespace Chassis.Core
         [Header("Ad Frequency Settings")]
         [Tooltip("Minimum time in seconds between interstitial ad displays.")]
         public float interstitialFrequencyCap = 30f;
+
+        [Header("Economy")]
+        [Tooltip("Coin cost to trigger Shuffle with coins instead of watching a rewarded ad.")]
+        public int shuffleCoinCost = 20;
+
+        [Header("Streak Juice")]
+        [Tooltip("Win streak multiples that trigger extra milestone juice (e.g. every 5 wins).")]
+        public int streakMilestoneInterval = 5;
+
+        [Tooltip("Camera shake strength for streak milestones (stronger than a normal match pop).")]
+        public float streakMilestoneCameraShakeStrength = 0.35f;
+
+        [Tooltip("Camera shake duration for streak milestones.")]
+        public float streakMilestoneCameraShakeDuration = 0.35f;
     }
 }

@@ -16,4 +16,4 @@ MonoBehaviour:
   particleDuration: 2
   audioClip: {fileID: 0}
   volume: 1
-  hapticStrength: 0
+  hapticStrength: 2

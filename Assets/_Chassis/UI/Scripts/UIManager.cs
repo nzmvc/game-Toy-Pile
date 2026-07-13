@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Chassis.Core;
+using Chassis.Juice;
 
 namespace Chassis.UI
 {
@@ -27,6 +28,7 @@ namespace Chassis.UI
 
         [Header("HUD References")]
         [SerializeField] private TextMeshProUGUI levelNoText;
+        [SerializeField] private TextMeshProUGUI scoreText;
         [SerializeField] private Slider progressBar;
         [SerializeField] private Button shuffleButton;
         [SerializeField] private Button addSlotButton;
@@ -70,6 +72,7 @@ namespace Chassis.UI
             EventBus.Register<LevelProgressChangedEvent>(OnProgressChanged);
             EventBus.Register<LevelCompletedEvent>(OnLevelCompleted);
             EventBus.Register<LevelFailedEvent>(OnLevelFailed);
+            EventBus.Register<ScoreChangedEvent>(OnScoreChanged);
         }
 
         private void OnDisable()
@@ -78,6 +81,7 @@ namespace Chassis.UI
             EventBus.Unregister<LevelProgressChangedEvent>(OnProgressChanged);
             EventBus.Unregister<LevelCompletedEvent>(OnLevelCompleted);
             EventBus.Unregister<LevelFailedEvent>(OnLevelFailed);
+            EventBus.Unregister<ScoreChangedEvent>(OnScoreChanged);
         }
 
         private void LoadPlayerPrefs()
@@ -148,6 +152,10 @@ namespace Chassis.UI
             {
                 levelNoText.text = $"Level {GameManager.Instance.CurrentLevelId}";
             }
+            if (scoreText != null)
+            {
+                scoreText.text = "0";
+            }
             if (progressBar != null)
             {
                 progressBar.value = 0f;
@@ -166,6 +174,16 @@ namespace Chassis.UI
             }
         }
 
+        private void OnScoreChanged(ScoreChangedEvent ev)
+        {
+            if (scoreText == null) return;
+
+            scoreText.text = ev.newScore.ToString();
+            // Small punch on every pop so the HUD score feels alive, not just a static
+            // number that jumps once at the Win screen (see 09-SCREEN_DESIGN.md Değişiklik Geçmişi).
+            TweenHelper.PunchScale(this, scoreText.transform, new Vector3(0.25f, 0.25f, 0.25f), 0.2f);
+        }
+
         private void OnLevelCompleted(LevelCompletedEvent ev)
         {
             SetPanelStates(false, false, true, false, false);
@@ -173,6 +191,7 @@ namespace Chassis.UI
 
             int score = ev.result.score;
             int coinsEarned = score / 10; // 10 score points = 1 coin
+            CurrencyService.AddCoins(coinsEarned);
 
             if (_coinsCountCoroutine != null) StopCoroutine(_coinsCountCoroutine);
             _coinsCountCoroutine = StartCoroutine(CoinCountUpCoroutine(coinsEarned));
@@ -217,6 +236,18 @@ namespace Chassis.UI
 
         public void OnShuffleClicked()
         {
+            // Coin economy was previously decorative (earned but never spendable anywhere).
+            // Shuffle now offers a direct coin purchase; falls back to the rewarded ad path
+            // if the player doesn't have enough coins (see 07-SCORING_AND_ECONOMY.md).
+            var gameConfig = ServiceLocator.Get<GameConfig>();
+            int cost = gameConfig != null ? gameConfig.shuffleCoinCost : 20;
+
+            if (CurrencyService.TrySpend(cost))
+            {
+                EventBus.Publish(new RequestShuffleEvent());
+                return;
+            }
+
             if (ServiceLocator.TryGet<IAdsProvider>(out var ads))
             {
                 ads.ShowRewarded("shuffle_booster", (success) =>

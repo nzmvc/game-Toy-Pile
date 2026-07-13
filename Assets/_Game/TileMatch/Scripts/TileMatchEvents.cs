@@ -19,4 +19,13 @@ namespace Game.TileMatch
         public Vector3 popPosition;
         public int scoreAdded;
     }
+
+    /// <summary>
+    /// Event published when the win streak crosses a milestone interval (e.g. every 5th win).
+    /// UI/juice can hook into this for a stronger celebratory beat than a normal win.
+    /// </summary>
+    public struct StreakMilestoneEvent
+    {
+        public int streak;
+    }
 }

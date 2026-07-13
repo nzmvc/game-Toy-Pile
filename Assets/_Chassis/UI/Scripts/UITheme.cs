@@ -25,6 +25,9 @@ namespace Chassis.UI
         public Color buttonPrimaryColor = new Color(1f, 0.60f, 0.36f); // sıcak turuncu-mercan
         [Tooltip("İkincil/rewarded buton rengi. Jenerik turuncuyu değiştirir.")]
         public Color buttonSecondaryColor = new Color(0.45f, 0.78f, 0.60f); // pastel nane yeşili
+        [Tooltip("Buton metin rengi. Beyaz metin mercan/nane üzerinde ~2:1 kontrast veriyordu " +
+                 "(WCAG 4.5:1 ister) — koyu sıcak kahve tonu okunabilirliği garanti eder.")]
+        public Color buttonTextColor = new Color(0.23f, 0.18f, 0.13f); // #3A2E22
 
         [Header("Durum Renkleri")]
         public Color winColor = new Color(0.30f, 0.75f, 0.45f);
