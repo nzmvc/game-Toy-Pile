@@ -16,6 +16,9 @@ namespace Chassis.Core
         [Tooltip("Maximum slots in the match bar (usually 7).")]
         public int maxBarSlots = 7;
 
+        [Tooltip("özel tile prefablarına uygulanan global ölçek çarpanı")]
+        public float tileScaleMultiplier = 2.8f;
+
         [Tooltip("The number of slots filled that triggers the Near Miss warning.")]
         public int nearMissThreshold = 6;
 

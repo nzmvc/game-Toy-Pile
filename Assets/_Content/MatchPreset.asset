@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d47e349fb1c6e4cc0b43cc6afe5033ad, type: 3}
   m_Name: MatchPreset
   m_EditorClassIdentifier: Chassis.Juice::Chassis.Juice.JuicePreset
-  particlePrefab: {fileID: 0}
+  particlePrefab: {fileID: 8543943308918445997, guid: 7c9fe9bf7052a42929c305483775e7ff, type: 3}
   particleDuration: 2
   audioClip: {fileID: 8300000, guid: 7478151cf36724a7dada558f746c3633, type: 3}
   volume: 1

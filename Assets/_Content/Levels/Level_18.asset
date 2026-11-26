@@ -14,9 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chassis.Core::Chassis.Core.LevelData
   levelId: 18
   mechanicId: tile_match
-  difficulty: 4
+  difficulty: 7
   jsonData: "{\n    \"items\": [\n        {\n            \"typeId\": 1,\n           
     \"count\": 9\n        },\n        {\n            \"typeId\": 2,\n           
-    \"count\": 9\n        },\n        {\n            \"typeId\": 3,\n           
-    \"count\": 3\n        },\n        {\n            \"typeId\": 4,\n           
-    \"count\": 3\n        }\n    ]\n}"
+    \"count\": 3\n        },\n        {\n            \"typeId\": 3,\n           
+    \"count\": 15\n        },\n        {\n            \"typeId\": 4,\n           
+    \"count\": 6\n        },\n        {\n            \"typeId\": 5,\n           
+    \"count\": 3\n        },\n        {\n            \"typeId\": 6,\n           
+    \"count\": 3\n        },\n        {\n            \"typeId\": 7,\n           
+    \"count\": 6\n        }\n    ]\n}"

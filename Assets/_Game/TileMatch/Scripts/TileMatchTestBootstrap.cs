@@ -183,7 +183,7 @@ namespace Game.TileMatch
                     fontSize = 24,
                     fontStyle = FontStyle.Bold,
                     alignment = TextAnchor.UpperLeft,
-                    normal = { textColor = Color.white }
+                    normal = { textColor = Color.black }
                 };
                 string txt = $"SEVİYE {GameManager.Instance.CurrentLevelId}  |  SKOR: {mechanic.Score}";
                 GUI.Label(new Rect(20, 20, 500, 40), txt, scoreStyle);
@@ -265,7 +265,7 @@ namespace Game.TileMatch
                 GUIStyle hintStyle = new GUIStyle(GUI.skin.label)
                 {
                     fontSize = 14,
-                    normal = { textColor = new Color(1f, 1f, 1f, 0.6f) }
+                    normal = { textColor = new Color(0f, 0f, 0f, 0.6f) }
                 };
                 GUI.Label(new Rect(8, 8, 300, 24), "[W] Kazandır   [F] Kaybettir", hintStyle);
             }

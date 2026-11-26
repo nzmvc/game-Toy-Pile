@@ -14,14 +14,66 @@ MonoBehaviour:
   m_EditorClassIdentifier: Chassis.Core::Chassis.Core.GameConfig
   tileFlyDuration: 0.35
   maxBarSlots: 7
+  tileScaleMultiplier: 1.4
   nearMissThreshold: 6
   matchScore: 100
   shockwaveForce: 20
   shockwaveRadius: 5
   shockwaveUpwardsModifier: 0.5
-  spawnRangeX: {x: -1.5, y: 1.5}
-  spawnRangeY: {x: 2, y: 4.5}
-  spawnRangeZ: {x: -1.5, y: 1.5}
+  spawnRangeX: {x: -2.2, y: 2.2}
+  spawnRangeY: {x: 4, y: 10}
+  spawnRangeZ: {x: -3.2, y: 3.2}
+  totalObjectsCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 36
+      inSlope: 0
+      outSlope: 0.54545456
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 100
+      value: 90
+      inSlope: 0.54545456
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  typeCountCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 5
+      inSlope: 0
+      outSlope: 0.1010101
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 100
+      value: 15
+      inSlope: 0.1010101
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  breathLevelInterval: 5
+  breathLevelMultiplier: 0.6
+  breathLevelTypeReduction: 1
   comboWindow: 3
   comboPitchStep: 0.1
   comboMaxPitch: 1.6
@@ -30,6 +82,7 @@ MonoBehaviour:
   nearMissBarShakeStrength: 0.18
   nearMissBarShakeDuration: 0.5
   interstitialFrequencyCap: 30
-  breathLevelInterval: 5
-  breathLevelMultiplier: 0.6
-  breathLevelTypeReduction: 1
+  shuffleCoinCost: 20
+  streakMilestoneInterval: 5
+  streakMilestoneCameraShakeStrength: 0.35
+  streakMilestoneCameraShakeDuration: 0.35

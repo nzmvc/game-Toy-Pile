@@ -1,10 +1,9 @@
 # Toy Pile — Game Design Document (GDD)
 
-**Sürüm:** v1.1 · **Tarih:** 12-13 Temmuz 2026 (A3/A4 ajan incelemesi sonrası revize)
+**Sürüm:** v1.2 · **Tarih:** 12-14 Temmuz 2026 (14 Temmuz: görsel sahne revizyonu — bkz. §12)
 **Tür:** Satisfying Tap-Triple-Match · **Platform:** iOS / Android (Portre)  
-**Oturum hedefi:** erken seviyeler ~30-70 sn, üst seviyeler 2-4 dk · **Kontrol:** Yalnızca tap
-**Kod Senkron Durumu:** 🟡 Kısmi — mekanik/ekonomi/juice düzeltmeleri kodda tamam
-(§6, §9); görsel kimlik wiring + font import hâlâ Unity'de bekliyor (T-503).
+**Oturum hedefi:** erken seviyeler ~45-90 sn, üst seviyeler 2-4 dk · **Kontrol:** Yalnızca tap
+**Kod Senkron Durumu:** 🟡 Cihaz testi/onayı bekliyor (T-511 hariç kod tamamlandı)
 Süreç: ADR-0006 (`GameFactory`)
 
 ---
@@ -129,8 +128,15 @@ Zorluk, `DifficultyService` tarafından seviye numarasına göre eğriyle hesapl
 
 | Parametre | Başlangıç | Bitiş (Lv.100) | Kontrol |
 |-----------|-----------|-----------------|---------|
-| Toplam obje (N) | 18 | 63 | `GameConfig.totalObjectsCurve` |
-| Tür sayısı (T) | 3 | 10 | `GameConfig.typeCountCurve` |
+| Toplam obje (N) | 24 | 72 | `GameConfig.totalObjectsCurve` |
+| Tür sayısı (T) | 5 | 10 | `GameConfig.typeCountCurve` |
+
+> **2026-07-14 revizyonu:** N 18→24, T 3(fiilen 4)→5 başlangıç. Gerekçe: cihaz
+> ekran görüntüsünde yığın seyrek ve "cansız" görünüyordu — dolu bir yığın hem
+> satisfying algısını hem reklam kreatifi çekiciliğini (3 sn kuralı) besler.
+> 10 özel prefab zaten atanmış durumda (T-201/T-504 ✅), tür artışı görsel
+> tutarlılığı bozmaz. T=5 aynı zamanda near-miss matematiğini (2×T ≥ 7)
+> level 1'den itibaren rahatça sağlar.
 
 **Tür sayısı alt sınırı (T ≥ 4) — tasarım kuralı:** Toplama barı 7 slot olduğu ve
 aynı tipteki objeler bara bitişik sıralandığı için, bar yalnızca 2 haneye kadar
@@ -176,8 +182,8 @@ Tamamen **algoritmik** — elle seviye tasarımı sıfır.
 
 | Metrik | Hedef |
 |--------|-------|
-| Seviye süresi (erken seviyeler, N≈18-21) | **~30-70 sn** (2026-07-13 düzeltmesi — eski "2-4 dk" hedefi gerçek obje sayısıyla tutarsızdı) |
-| Seviye süresi (üst seviyeler, N→63) | 2–4 dk'ya doğru uzar |
+| Seviye süresi (erken seviyeler, N≈24-27) | **~45-90 sn** (2026-07-14: N 18→24 artışıyla güncellendi; hyper-casual onboarding için hâlâ kısa) |
+| Seviye süresi (üst seviyeler, N→72) | 2–4 dk'ya doğru uzar |
 | Oturum süresi (günlük) | 15–20 dk |
 | Oturum uzunluğu | 2–5 dk (kuyruk/metro/mola) |
 
@@ -241,10 +247,12 @@ yalnız kodu güncelleyen taraf 🟢'ye çeker (`GameFactory` ADR-0006).*
 | Tarih | Değişen bölüm | Özet | Kod Etkisi | Backlog | Durum |
 |---|---|---|---|---|---|
 | 2026-07-13 | §6 (yeni tür sayısı alt sınırı kuralı) | T≥4 zorunluluğu eklendi: T≤3 iken near-miss/fail matematiksel olarak imkânsızdı (bar 7 slot, aynı tip bitişik sıralama) | Var — `DifficultyService.cs` | — | 🟢 Uygulandı |
-| 2026-07-13 | §9/10 (görsel kimlik) | Placeholder gri/mavi/turuncu palet yerine sıcak tema altyapısı (UITheme) planı | Var — Unity'de wiring gerekiyor | T-503 | 🟡 Kod hazır, wiring bekliyor |
+| 2026-07-13 | §9/10 (görsel kimlik) | Placeholder gri/mavi/turuncu palet yerine sıcak tema altyapısı (UITheme) planı | Var — Unity'de wiring gerekiyor | T-503 | 🟢 Uygulandı |
 | 2026-07-13 | §6 (nefes seviyesi açıklaması) | A3 ajan incelemesi: T-1 azaltma erken seviyelerde T≥4 tabanı yüzünden görünür etki yaratmıyor; metin doğru davranışı yansıtacak şekilde düzeltildi | Yok — yalnız doküman doğruluğu | — | 🟢 Uygulandı |
 | 2026-07-13 | §8 (oturum ritmi) | A3 ajan incelemesi: "2-4 dk/seviye" hedefi level 1'in gerçek obje sayısıyla (18) tutarsızdı; erken/geç seviye ayrımıyla düzeltildi | Yok — yalnız doküman doğruluğu | — | 🟢 Uygulandı |
 | 2026-07-13 | §9 (monetizasyon) | Coin artık `CurrencyService` ile kalıcı; Shuffle booster coin ile de açılabiliyor (A3: "coin işlevsizdi") | Var — `CurrencyService.cs`, `UIManager.cs`, `GameConfig.cs` | — | 🟢 Uygulandı |
+| 2026-07-14 | §6/§8 (zorluk eğrisi + oturum ritmi) | Görsel sahne revizyonu: N 36→90, T 5→15 (yığın yoğunluğu artırıldı); erken seviye süre hedefi ~45-90 sn oldu | Var — curve asset'leri (`GameConfig.asset`, Inspector) | T-509 | 🟢 Uygulandı |
+| 2026-07-14 | Sahne (kamera/zemin/obje ölçeği — detay: 09-SCREEN_DESIGN.md §10) | Kamera açısı dikleştirildi (70°), zemin **6.0×8.0 (portre oranlı dikdörtgen)**, obje ölçeği ×2.8 (2 kat büyütüldü), slot plakaları gizlendi, text'ler siyah yapıldı | Var — `TileBar.cs`, `TileMatchMechanic.cs`, `GameConfig.cs`, `Main.unity`, `CameraFramer.cs`, `TileMatchTestBootstrap.cs` | T-507, T-508, T-510, T-511, T-512 | 🟡 Cihaz onayı bekliyor (T-511 bekliyor) |
 
 ---
 

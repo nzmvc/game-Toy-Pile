@@ -61,21 +61,26 @@ If the solver bot fails to clear a level with the initial seed, the level genera
 
 ## 📊 Reference Parameter Table (Level 1 - 30)
 
-Below is an overview of the difficulty parameters calculated dynamically by the curves (assuming baseline Linear curves from time=1 to 100):
+> **2026-07-14 revision:** curve endpoints changed — $N$: 24 → 72, $T$: 5 → 10
+> (was 18 → 63 / 3 → 10). Rationale: denser pile for a more satisfying look and
+> stronger ad creatives (see 04-GDD.md §6). The table below assumes baseline
+> Linear curves with the NEW endpoints; values are **approximate** — actual
+> numbers depend on the curve assets in `GameConfig.asset`. Remember the floor
+> $T ≥ 4$ still applies (near-miss math).
 
 | Level | Type | Total Objects ($N$) | Unique Types ($T$) | Breath Level? |
 | :---: | :---: | :---: | :---: | :---: |
-| **1** | Normal | 18 | 3 | No |
-| **2** | Normal | 18 | 3 | No |
-| **3** | Normal | 18 | 3 | No |
-| **4** | Normal | 18 | 3 | No |
-| **5** | **Breath** | 12 | 2 | **Yes** |
-| **6** | Normal | 18 | 3 | No |
-| **7** | Normal | 21 | 3 | No |
-| **8** | Normal | 21 | 3 | No |
-| **9** | Normal | 21 | 3 | No |
-| **10** | **Breath** | 12 | 2 | **Yes** |
-| **15** | **Breath** | 15 | 3 | **Yes** |
-| **20** | **Breath** | 18 | 3 | **Yes** |
-| **25** | **Breath** | 21 | 3 | **Yes** |
-| **30** | **Breath** | 24 | 4 | **Yes** |
+| **1** | Normal | 24 | 5 | No |
+| **2** | Normal | 24 | 5 | No |
+| **3** | Normal | 24 | 5 | No |
+| **4** | Normal | 24 | 5 | No |
+| **5** | **Breath** | 12 | 4 | **Yes** |
+| **6** | Normal | 24 | 5 | No |
+| **7** | Normal | 27 | 5 | No |
+| **8** | Normal | 27 | 5 | No |
+| **9** | Normal | 27 | 5 | No |
+| **10** | **Breath** | 15 | 4 | **Yes** |
+| **15** | **Breath** | 18 | 5 | **Yes** |
+| **20** | **Breath** | 18 | 5 | **Yes** |
+| **25** | **Breath** | 21 | 5 | **Yes** |
+| **30** | **Breath** | 21 | 6 | **Yes** |

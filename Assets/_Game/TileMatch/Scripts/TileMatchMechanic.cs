@@ -417,14 +417,15 @@ namespace Game.TileMatch
                     go.transform.position = new Vector3(px, py, pz);
                     go.transform.rotation = Random.rotation;
                     
-                    // Respect prefab scale if custom model is assigned, otherwise fallback to 0.75f for primitives
+                    // Respect prefab scale if custom model is assigned, otherwise fallback to 2.2f for primitives
+                    float scaleMultiplier = gameConfig != null ? gameConfig.tileScaleMultiplier : 2.8f;
                     if (isCustomPrefab)
                     {
-                        go.transform.localScale = tilePrefabs[index].transform.localScale;
+                        go.transform.localScale = tilePrefabs[index].transform.localScale * scaleMultiplier;
                     }
                     else
                     {
-                        go.transform.localScale = Vector3.one * 0.75f;
+                        go.transform.localScale = Vector3.one * 2.2f;
                     }
 
                     Rigidbody rb = go.GetComponent<Rigidbody>();

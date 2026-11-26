@@ -2,6 +2,8 @@
 
 Bu doküman, oyundaki tüm ekranları, kullanıcı aksiyonlarını, geçiş kurallarını ve reklam entegrasyon noktalarını belgelemektedir.
 
+**Kod Senkron Durumu:** 🟢 Senkron
+
 ---
 
 ## 1. Ekran Geçiş Diyagramı
@@ -234,6 +236,15 @@ Son interstitial zamanı kontrol et
 | `RequestStartGameEvent` | UIManager | GameManager | Oyun başlatma isteği |
 | `RequestShuffleEvent` | UIManager | TileMatchMechanic | Yığını karıştır |
 | `RequestExpandSlotsEvent` | UIManager | TileMatchMechanic | Bar slotunu genişlet |
+
+---
+
+## 5. Değişiklik Geçmişi
+*Yalnız kodu zaten yazılmış bir bölüm değişince satır ekle. Kod Etkisi "Var" ise `14-BACKLOG.md` → Tasarım Senkron Görevleri'ne T-5xx aç, rozeti 🔴/🟡 yap.*
+
+| Tarih | Değişen bölüm | Özet | Kod Etkisi | Backlog | Durum |
+|---|---|---|---|---|---|
+| 2026-07-13 | §2.3/§2.4/§2.5 | Rewarded booster butonlarına reklam göstergesi "▶" rozetleri child-object olarak eklenmesi planlandı | Var — Unity prefab değişikliği | T-505 | 🟢 Uygulandı |
 
 ---
 

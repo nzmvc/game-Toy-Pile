@@ -64,7 +64,7 @@ namespace Game.TileMatch
             // fail/near-miss is only mathematically possible once 2*typeCount >= 7 (typeCount >= 4).
             // Below that floor, early levels were unloseable and near-miss tension was dishonest.
             int maxPossibleTypes = totalObjects / 3;
-            typeCount = Mathf.Clamp(typeCount, 4, Mathf.Min(12, maxPossibleTypes));
+            typeCount = Mathf.Clamp(typeCount, 4, Mathf.Min(15, maxPossibleTypes));
 
             // Stack density scales Y bounds and box size slightly based on object counts.
             // More objects -> slightly higher Y spawn range to let them stack nicely.

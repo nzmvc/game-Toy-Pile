@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d47e349fb1c6e4cc0b43cc6afe5033ad, type: 3}
   m_Name: FailPreset
   m_EditorClassIdentifier: Chassis.Juice::Chassis.Juice.JuicePreset
-  particlePrefab: {fileID: 0}
+  particlePrefab: {fileID: 153696992893666829, guid: dc4efab287ece42ea8361b887912b7e6, type: 3}
   particleDuration: 2
-  audioClip: {fileID: 0}
+  audioClip: {fileID: 8300000, guid: 7bd6b897eb5ca4b7d88a205c4a51640c, type: 3}
   volume: 1
   hapticStrength: 2

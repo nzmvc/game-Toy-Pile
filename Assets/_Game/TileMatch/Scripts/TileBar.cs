@@ -16,6 +16,9 @@ namespace Game.TileMatch
         [Tooltip("The 7 slot positions (visual anchors relative to camera) where collected tiles rest.")]
         [SerializeField] private List<Transform> slots = new List<Transform>();
 
+        [Tooltip("Whether to show visual placeholder plates for slots.")]
+        [SerializeField] private bool showSlotVisuals = false;
+
         private List<TileObject> _activeTiles = new List<TileObject>();
         private int _maxSlots = 7;
 
@@ -28,6 +31,7 @@ namespace Game.TileMatch
 
         private void CreateVisualSlots()
         {
+            if (!showSlotVisuals) return;
             foreach (var slot in slots)
             {
                 if (slot == null) continue;

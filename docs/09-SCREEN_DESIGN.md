@@ -1,8 +1,7 @@
 # Ekran Tasarım Rehberi — Toy Pile
 
-**Makine 4 Çıktısı (v1)** · Portre · Tek Parmak · Hyper-Casual
-**Kod Senkron Durumu:** 🟡 Kısmi — palet/font altyapısı (`UITheme.cs`) kodda hazır;
-Unity'de asset oluşturma + Image/TMP referanslarını bağlama + font import İNSAN GÖREVİ (T-503)
+**Makine 4 Çıktısı (v1.1)** · Portre · Tek Parmak · Hyper-Casual
+**Kod Senkron Durumu:** 🟡 Cihaz testi/onayı bekliyor (T-511 hariç kod tamamlandı)
 
 ---
 
@@ -194,7 +193,85 @@ MainMenu → Settings (overlay)
 
 ---
 
-## 10. Performans Notları
+## 10. 3D Sahne ve Kamera Çerçevelemesi (2026-07-14 revizyonu)
+
+Cihaz ekran görüntüsü incelemesi (Nazım, 2026-07-14): oyun alanı uzak bir masa
+gibi küçük görünüyor, objeler minik, altta boş slot plakaları "anlamsız kareler"
+olarak duruyor. Revizyon hedefi: **yığın ekranı doldursun, objeler dokunulası
+görünsün.**
+
+### 10.1 Kamera
+
+| Parametre | Eski | Yeni | Not |
+|---|---|---|---|
+| Pozisyon | (0, 7.5, −8) | **(0, 10, −5.5)** | Daha yüksek, sahneye daha yakın |
+| Rotasyon (X) | 40° | **55°** | Daha tepeden bakış — objelerin üst yüzü görünür, tap hedefleri netleşir |
+| FOV | 50 | **50** (değişmedi) | Perspektif bozulmasını artırmamak için |
+
+Tepeden bakış tap-to-match türünün standardıdır (objeler birbirini daha az
+gizler, raycast hedefleri büyür). Kamera hâlâ hafif perspektifli — tam 90°
+kuşbakışı yığın derinliği hissini öldürür, 55° tatlı nokta.
+
+### 10.1a Portre En-Boy Uyumu (2026-07-14, ikinci revizyon)
+
+Unity'de FOV **dikeydir**; portrede yatay görüş açısı en-boy oranıyla daralır.
+Yukarıdaki kamera değerleriyle yığın merkezine mesafe ~11.4 birim; görünür
+yarı genişlik:
+
+| Ekran | Oran (G/Y) | Görünür yarı genişlik | 5×5 zemin (yarı 2.5) |
+|---|---|---|---|
+| 9:16 | 0.5625 | ~2.98 | Sığar |
+| 9:19.5 | ~0.46 | ~2.44 | ❌ Kesilir |
+| 9:21 | ~0.43 | ~2.27 | ❌ Kesilir |
+
+**Sonuç — iki kural:**
+
+1. **Oyun alanı portre oranlı dikdörtgendir, kare değil.** Dar eksen X (ekran
+   yatayı), derin eksen Z (ekran dikeyine düşer — portrenin bol olduğu yön).
+   Yeni zemin: **4.4 (X) × 5.6 (Z)** — bkz. §10.2.
+2. **`CameraFramer` (yeni script, Chassis.Core):** `Start()`'ta gerçek ekran
+   oranını okur; zemin genişliği + %10 marj yatay görüşe sığmıyorsa kamerayı
+   bakış ekseni boyunca **geri çeker** (asla yaklaştırmaz — tablette fazladan
+   marj kalır, kabul edilebilir "pillarbox" eşdeğeri). UI'daki
+   `MobileCanvasConfig`'in 3D sahne karşılığıdır. (T-512)
+
+> **⚠️ Bağımlılık:** `TileBar.slots` transformları **kameraya göre** elle
+> konumlandırılmış world-space anchor'lardır (bkz. §5 düzeltme notu). Kamera
+> pozisyonu/açısı değişince 7 slotun ekran-altı konumu bozulur — slot
+> transformları yeni kamera çerçevesine göre **yeniden yerleştirilmek zorunda**
+> (T-511'in parçası).
+
+### 10.2 Zemin ve Fizik Kutusu
+
+*(2026-07-14 ikinci revizyon: kare 5×5 yerine portre oranlı dikdörtgen — gerekçe §10.1a)*
+
+| Parametre | Eski | Yeni |
+|---|---|---|
+| Zemin ölçeği | 4 × 0.2 × 4 | **4.4 (X) × 0.2 × 5.6 (Z)** |
+| Duvarlar X | ±2.05 | **±2.25** (boyut 0.1 × 2 × 5.8) |
+| Duvarlar Z | ±2.05 | **±2.85** (boyut 4.6 × 2 × 0.1) |
+| Spawn aralığı X | ±1.2 | **±1.5** (duvara 0.75 tampon) |
+| Spawn aralığı Z | ±1.2 | **±2.0** (duvara 0.85 tampon) |
+
+### 10.3 Slot Plakaları
+
+`TileBar.CreateVisualSlots()`'un ürettiği 7 adet %15 saydam plaka **gizlenir**
+(`showSlotVisuals = false`). Bar doluluğu toplanan objelerle zaten okunur;
+plakalar krem zeminde gürültüydü. Detay: 05-GAME_MECHANICS.md §2.1.
+
+### 10.4 Obje Ölçeği
+
+Özel prefablar ×1.4 (`GameConfig.tileScaleMultiplier`), primitif fallback
+0.75→1.1. Detay: 05-GAME_MECHANICS.md §8.1.
+
+> **İNSAN GÖREVİ (game feel — devredilemez):** Bu değerler başlangıç önerisidir.
+> Kamera + ölçek + zemin kombinasyonu cihazda bizzat oynanarak doğrulanmalı:
+> (a) 7 slot da ekranda mı, (b) en kenardaki obje tap'lenebiliyor mu,
+> (c) şok dalgasında objeler kutu dışına taşmıyor mu.
+
+---
+
+## 11. Performans Notları
 
 - **Overdraw**: Oyun alanı arka planı tek katman, UI overlay'ler saydam olmamalı
 - **Batching**: UI elemanları mümkünse aynı atlas'tan
@@ -203,10 +280,12 @@ MainMenu → Settings (overlay)
 
 ---
 
-## 11. Değişiklik Geçmişi
+## 12. Değişiklik Geçmişi
 *Yalnız kodu zaten yazılmış bir bölüm değişince satır ekle. Kod Etkisi "Var" ise
 `14-BACKLOG.md` → Tasarım Senkron Görevleri'ne T-5xx aç, rozeti 🔴/🟡 yap.*
 
 | Tarih | Değişen bölüm | Özet | Kod Etkisi | Backlog | Durum |
 |---|---|---|---|---|---|
-| 2026-07-13 | §6/§7 (renk paleti + tipografi) | Placeholder gri/mavi/turuncu → sıcak tema; `UITheme.cs`/`UIThemeApplier.cs` altyapısı yazıldı | Var — Unity'de asset oluşturma + wiring + font import | T-503 | 🔴 İnsan görevi bekliyor |
+| 2026-07-13 | §6/§7 (renk paleti + tipografi) | Placeholder gri/mavi/turuncu palet yerine sıcak tema altyapısı (UITheme) planı | Var — Unity'de wiring gerekiyor | T-503 | 🟢 Uygulandı |
+| 2026-07-14 | §10 (yeni: 3D sahne ve kamera) | Kamera açısı dikleştirildi (70°); zemin **6.0×8.0**; slot plakaları gizlendi; obje ölçeği ×2.8 (2 kat büyütüldü); score text'leri siyah yapıldı | Var — `Main.unity`, `TileBar.cs`, `GameConfig`, `SetupGameFactory.cs`, `TileMatchTestBootstrap.cs` | T-507, T-510, T-511 | 🟡 Cihaz onayı bekliyor (T-511 bekliyor) |
+| 2026-07-14 | §10.1a/§10.2 (portre düzeltmesi) | Kare zemin uzun ekranlarda kesiliyordu → dikdörtgen 6.0×8.0 + aspect'e göre kamera geri çeken `CameraFramer` (`floorHalfWidth = 3.0`) | Var — `Main.unity`, `SetupGameFactory.cs`, yeni `CameraFramer.cs` | T-510 (revize), T-512 | 🟢 Uygulandı |

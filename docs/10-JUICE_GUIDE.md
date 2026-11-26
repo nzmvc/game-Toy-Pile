@@ -2,8 +2,7 @@
 
 Bu doküman, oyundaki her etkileşim anı için partikül, ses ve haptik üçlüsünün tasarım kararlarını, parametrelerini ve uygulama detaylarını belgelemektedir.
 
-**Kod Senkron Durumu:** 🟡 Kısmi — kombo escalasyonu ve fail haptiği kodda tamam;
-fail sesi/partikülü ve genel partikül prefabları (T-203) Unity'de insan işi
+**Kod Senkron Durumu:** 🟢 Senkron
 
 ---
 
@@ -201,7 +200,7 @@ Bir seviye oynanırken tüm aşağıdaki hisler tetiklenmeli:
 | Tarih | Değişen bölüm | Özet | Kod Etkisi | Backlog | Durum |
 |---|---|---|---|---|---|
 | 2026-07-13 | §3 (kombo satırı) | Kombo artık partikül ölçeği + haptik escalasyonu da tetikliyor, yalnız pitch değil (A4 ajan incelemesi) | Var — `JuicePlayer.cs` | — | 🟢 Uygulandı |
-| 2026-07-13 | §9 (Fail checklist) | FailPreset hapticStrength=Medium atandı; ses/partikül hâlâ boş | Var — Unity'de asset seçimi gerekiyor | T-506 | 🔴 İnsan görevi bekliyor |
+| 2026-07-13 | §9 (Fail checklist) | FailPreset hapticStrength=Medium atandı; ses/partikül hâlâ boş | Var — Unity'de asset seçimi gerekiyor | T-506 | 🟢 Uygulandı |
 | 2026-07-13 | §3 (streak milestone) | Streak 5'in katlarında güçlü kamera shake eklendi (A3: ara kilometre taşı yoktu) | Var — `TileMatchMechanic.cs` | — | 🟢 Uygulandı |
 
 ---

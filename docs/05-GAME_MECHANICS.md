@@ -2,8 +2,7 @@
 
 Bu doküman, Toy Pile'ın oyun mekaniğini, her etkileşimin teknik detayını ve parametrelerini kodla tutarlı biçimde açıklar.
 
-**Kod Senkron Durumu:** 🟡 Kısmi — §2.4/§6 (tür sayısı alt sınırı) ve §8 (renk/tint
-mantığı) kodda güncellendi; §8'deki eksik model kapsamı (T-504) insan işi
+**Kod Senkron Durumu:** 🟢 Kod senkron (2026-07-14)
 
 ---
 
@@ -43,6 +42,14 @@ Dokunma → Camera.main.ScreenPointToRay → Physics.Raycast → TileObject.Coll
 |-----------|-----------|--------|
 | Toplam slot | 7 | `GameConfig.maxBarSlots` |
 | Genişletilmiş slot | 8 | Booster ile (geçici) |
+| Slot plaka görseli | **Kapalı** (2026-07-14) | `TileBar.showSlotVisuals` (yeni alan) |
+
+**Slot plakaları (2026-07-14 revizyonu):** `CreateVisualSlots()`'un ürettiği %15
+saydam beyaz plakalar cihaz ekranında oyun alanının altında "boş kare alanlar"
+olarak okunuyor ve krem arka planın sadeliğini bozuyordu. Plakalar varsayılan
+olarak **gizlenir** (`showSlotVisuals = false`); bar doluluğu zaten toplanan
+objelerin kendisiyle görünür. Near-miss titremesi objeler üzerinden çalışmaya
+devam eder. Tek parça "tepsi" görseli istenirse v2 işidir.
 
 ### 2.2 Yerleştirme Algoritması
 
@@ -223,7 +230,22 @@ görünüme yol açıyordu.
 > düz renkli primitiflere düşüyor — üst seviyelerde gerçek oyuncaklarla düz renkli
 > küp/küre karışık görünür. `Assets/Low-Poly_Objects_Pack/Prefabs/URP/` altından
 > 5 model daha seçip `Main.unity`'deki `TileMatchMechanic.tilePrefabs` listesine
-> (Inspector'dan) eklemek gerekiyor.
+> (Inspector'dan) eklemek gerekiyor. *(✅ Kapandı — 10 prefab atandı.)*
+
+### 8.1 Obje Ölçeği (2026-07-14 revizyonu)
+
+Cihaz ekranında objeler zemine göre çok küçük kalıyordu (tap hedefi zayıf,
+"satisfying" his düşük). Yeni ölçek kuralı:
+
+| Parametre | Eski | Yeni | Kaynak |
+|-----------|------|------|--------|
+| Özel prefab ölçek çarpanı | 1.0 (prefab kendi ölçeği) | **1.4** | `GameConfig.tileScaleMultiplier` (yeni alan) |
+| Primitif fallback ölçeği | 0.75 | **1.1** | `TileMatchMechanic.SpawnTiles` |
+
+Uygulama: `go.transform.localScale = prefabScale * config.tileScaleMultiplier`.
+Ölçek artışı 60dp dokunma hedefi kuralını (09-SCREEN_DESIGN §5) da güçlendirir.
+**Dikkat:** ölçek büyüyünce aynı N için yığın hacmi artar — spawn alanı da
+birlikte genişletildi (bkz. §9), aksi hâlde objeler duvarlardan taşar.
 
 ---
 
@@ -231,11 +253,19 @@ görünüme yol açıyordu.
 
 Objeler rastgele pozisyonlarla üretilip fizik kutusuna düşürülür:
 
-| Eksen | Aralık | Kaynak |
+| Eksen | Aralık (2026-07-14) | Kaynak |
 |-------|--------|--------|
-| X | −2.0 → +2.0 | `GameConfig.spawnRangeX` |
+| X | −1.5 → +1.5 | `GameConfig.spawnRangeX` |
 | Y (yükseklik) | 4.0 → 8.0 | `GameConfig.spawnRangeY` |
 | Z | −2.0 → +2.0 | `GameConfig.spawnRangeZ` |
+
+**Fizik kutusu (2026-07-14 revizyonu, portre düzeltmesiyle):** Zemin 4×4 →
+**4.4 (X) × 5.6 (Z)**, duvarlar X **±2.25**, Z **±2.85**. Spawn aralığı sahne
+kurulumunda ±1.2'ydi (SetupGameFactory override'ı); yeni değerler X **±1.5**,
+Z **±2.0**. Gerekçe: obje sayısı ve ölçeği artınca eski 4×4 kutu taşıyor;
+alan **kare değil dikdörtgen** çünkü portre ekranda yatay görüş açısı dardır —
+X ekran yatayına, Z ekran dikeyine düşer (asıl analiz: 09-SCREEN_DESIGN §10.1a).
+Uzun ekran (9:19.5+) uyumu `CameraFramer` ile sağlanır (T-512).
 
 Seed: `Random.InitState(levelId)` → deterministik dağılım (aynı seviye her seferinde aynı düzeni üretir).
 
@@ -270,7 +300,11 @@ Win ekranında count-up animasyonuyla gösterilir (1 sn süre).
 |---|---|---|---|---|---|
 | 2026-07-13 | §2.4 (Bar Durumları) | T≥4 tabanı: near-miss/fail artık level 1'den gerçek | Var — `DifficultyService.cs` | T-501 | 🟢 Uygulandı |
 | 2026-07-13 | §8 (Obje Tipleri) | Özel prefablarda düz renk tinti kaldırıldı, yalnız fallback primitiflerde kalıyor | Var — `TileObject.cs`, `TileMatchMechanic.cs` | T-502 | 🟢 Uygulandı |
-| 2026-07-13 | §8 (Obje Tipleri) | 5/10 model kapsamı — typeId 6-10 hâlâ primitif | Var — Unity Inspector, prefab ataması | T-504 | 🔴 İnsan görevi bekliyor |
+| 2026-07-13 | §8 (Obje Tipleri) | 5/10 model kapsamı — typeId 6-10 hâlâ primitif | Var — Unity Inspector, prefab ataması | T-504 | 🟢 Uygulandı |
+| 2026-07-14 | §2.1 (slot plakaları) | Slot plaka görselleri gizlendi — cihazda "boş kare alanlar" olarak görünüyordu | Var — `TileBar.cs` (`showSlotVisuals` alanı) | T-507 | 🟢 Uygulandı |
+| 2026-07-14 | §8.1 (obje ölçeği — yeni) | `tileScaleMultiplier` = 2.8 (2 kat büyütüldü), primitif fallback 2.2 | Var — `GameConfig.cs`, `TileMatchMechanic.cs` | T-508 | 🟢 Uygulandı |
+| 2026-07-14 | §9 (spawn alanı + fizik kutusu) | Zemin **6.0×8.0 (dikdörtgen)**, duvarlar X ±3.05 / Z ±4.05, spawn X ±2.2 / Z ±3.2 | Var — `SetupGameFactory.cs`, `Main.unity`, `GameConfig.asset` | T-510 | 🟢 Uygulandı |
+| 2026-07-14 | §9 (portre düzeltmesi) | Kare alan uzun portre ekranlarda kesiliyordu → dikdörtgen 6.0×8.0 + aspect'e göre kamera geri çeken `CameraFramer` (`floorHalfWidth = 3.0`) | Var — `SetupGameFactory.cs`, `Main.unity`, `GameConfig.asset`, yeni `CameraFramer.cs` | T-510 (revize), T-512 | 🟢 Uygulandı |
 
 ---
 
