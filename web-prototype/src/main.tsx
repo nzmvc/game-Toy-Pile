@@ -97,6 +97,7 @@ export function App() {
   const tutorialTargets = useRef<number[]>([]);
   const tutorialStartedRef = useRef(false);
   const tutorialStepRef = useRef(0);
+  const tutorialCompletedRef = useRef(false);
   const winRef = useRef(false);
   const cleanup = useRef<(() => void) | null>(null);
 
@@ -111,6 +112,7 @@ export function App() {
   const [win, setWin] = useState(false);
   const [tutorialStarted, setTutorialStarted] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
+  const [tutorialCompleted, setTutorialCompleted] = useState(false);
 
   const refreshTileVisuals = () => {
     tiles.current.forEach((tile) => {
@@ -149,18 +151,17 @@ export function App() {
   }, []);
 
   function handlePick(id: number) {
-    if (removedRef.current.includes(id) || selectedRef.current.includes(id) || win) return;
+    if (removedRef.current.includes(id) || selectedRef.current.includes(id) || winRef.current) return;
 
-    if (!tutorialStarted) {
+    if (!tutorialStartedRef.current) {
       setMessage('Tap START to learn the first move');
       return;
     }
 
-    const tutorialTarget = tutorialTargets.current[tutorialStep];
-    if (tutorialStep < tutorialTargets.current.length && id !== tutorialTarget) {
-      setMessage('Try the glowing toy first');
-      return;
-    }
+    const currentTutorialStep = tutorialStepRef.current;
+    const tutorialTarget = tutorialTargets.current[currentTutorialStep];
+    const isExpectedTutorialPick =
+      currentTutorialStep >= tutorialTargets.current.length || id === tutorialTarget;
 
     const tile = tiles.current.find((item) => item.id === id);
     if (!tile) return;
@@ -169,41 +170,56 @@ export function App() {
     selectedRef.current = next;
     setSelected(next);
 
-    const nextTutorialStep = tutorialStep + 1;
-    if (tutorialStep < tutorialTargets.current.length) {
+    const nextTutorialStep = currentTutorialStep + 1;
+    if (isExpectedTutorialPick && currentTutorialStep < tutorialTargets.current.length) {
+      tutorialStepRef.current = nextTutorialStep;
       setTutorialStep(nextTutorialStep);
       if (nextTutorialStep < tutorialTargets.current.length) {
         setMessage(`${nextTutorialStep}/3 — now tap the next glowing match`);
+      } else {
+        tutorialCompletedRef.current = true;
+        setTutorialCompleted(true);
       }
+    } else if (!isExpectedTutorialPick) {
+      setMessage(`${next.length}/3 selected — choose the same color`);
     }
 
-    if (next.length === 3) {
-      const kinds = next.map((tileId) => tiles.current.find((item) => item.id === tileId)?.kind);
-      if (kinds.every((kind) => kind === kinds[0])) {
-        next.forEach((tileId) => tiles.current.find((item) => item.id === tileId)?.mesh.setEnabled(false));
-        const nextRemoved = [...removedRef.current, ...next];
-        removedRef.current = nextRemoved;
-        selectedRef.current = [];
-        setRemoved(nextRemoved);
-        setSelected([]);
-        setCoins((current) => current + 10);
-        setCombo((current) => current + 1);
-        setWave(true);
-        setMessage('POP! Shockwave cascade');
-        window.setTimeout(() => setWave(false), 550);
-        if (nextRemoved.length >= TILE_COUNT) {
-          setWin(true);
-          setStreak((current) => current + 1);
-        }
-      } else {
-        setMessage('Near miss — choose a matching trio');
+    const grouped = new Map<number, number[]>();
+    next.forEach((tileId) => {
+      const kind = tiles.current.find((item) => item.id === tileId)?.kind;
+      if (kind === undefined) return;
+      grouped.set(kind, [...(grouped.get(kind) ?? []), tileId]);
+    });
+    const matchedIds = Array.from(grouped.values()).find((group) => group.length >= 3)?.slice(0, 3) ?? [];
+
+    if (matchedIds.length === 3) {
+      matchedIds.forEach((tileId) => tiles.current.find((item) => item.id === tileId)?.mesh.setEnabled(false));
+      const remaining = next.filter((tileId) => !matchedIds.includes(tileId));
+      const nextRemoved = [...removedRef.current, ...matchedIds];
+      removedRef.current = nextRemoved;
+      selectedRef.current = remaining;
+      setRemoved(nextRemoved);
+      setSelected(remaining);
+      setCoins((current) => current + 10);
+      setCombo((current) => current + 1);
+      setWave(true);
+      setMessage('POP! Shockwave cascade');
+      window.setTimeout(() => setWave(false), 550);
+      if (nextRemoved.length >= TILE_COUNT) {
+        winRef.current = true;
+        setWin(true);
+        setStreak((current) => current + 1);
       }
-    } else if (tutorialStep >= tutorialTargets.current.length) {
+    } else if (next.length >= 3) {
+      setMessage('Near miss — keep choosing until you find a matching trio');
+    } else if (currentTutorialStep >= tutorialTargets.current.length) {
       setMessage(`${next.length}/3 in the toy bar`);
     }
   }
 
   function startTutorial() {
+    tutorialStartedRef.current = true;
+    tutorialStepRef.current = 0;
     setTutorialStarted(true);
     setMessage('1/3 — tap the glowing toy');
   }
@@ -211,11 +227,14 @@ export function App() {
   function reset() {
     selectedRef.current = [];
     removedRef.current = [];
+    tutorialStartedRef.current = tutorialCompletedRef.current;
+    tutorialStepRef.current = 0;
+    winRef.current = false;
     setSelected([]);
     setRemoved([]);
     setCombo(0);
     setWin(false);
-    setTutorialStarted(false);
+    setTutorialStarted(tutorialCompletedRef.current);
     setTutorialStep(0);
     setMessage('Find 3 matching toys');
     tiles.current.forEach((tile) => {
@@ -273,7 +292,7 @@ export function App() {
         </div>
       </section>
 
-      {!tutorialStarted && !win && (
+      {!tutorialStarted && !tutorialCompleted && !win && (
         <div className="tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
           <div className="tutorial-panel">
             <span className="eyebrow">FIRST LEVEL</span>
